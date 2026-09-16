@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Order Confirmed | Nyx Store</title>
+  <link rel="stylesheet" href="tailwind.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('nyxTheme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white">
+
+  <header class="border-b bg-white dark:border-gray-800 dark:bg-gray-950">
+    <div class="mx-auto flex max-w-2xl items-center justify-between px-4 py-5">
+      <a href="index.html" class="text-2xl font-black">Nyx<span class="text-gray-400">Store</span></a>
+      <button id="themeToggle" aria-label="Toggle dark mode" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">🌙</button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-2xl px-4 py-16">
+    <div class="rounded-3xl bg-white p-8 text-center shadow-xl dark:bg-gray-900">
+
+      <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-4xl dark:bg-green-900">✓</div>
+
+      <p class="mt-6 text-sm font-bold uppercase tracking-widest text-green-600">Order confirmed</p>
+      <h1 id="successGreeting" class="mt-2 text-4xl font-black">Order Successful!</h1>
+      <p class="mt-3 text-gray-500">Your order has been saved successfully.</p>
+
+      <div class="mt-8 rounded-2xl bg-gray-50 p-5 text-left dark:bg-gray-800">
+        <div class="flex justify-between py-2">
+          <span class="text-gray-500">Order ID</span>
+          <b id="orderId">—</b>
+        </div>
+        <div class="flex justify-between py-2">
+          <span class="text-gray-500">Payment</span>
+          <b id="paymentMethod">—</b>
+        </div>
+        <div class="flex justify-between py-2">
+          <span class="text-gray-500">Status</span>
+          <b id="orderStatus">—</b>
+        </div>
+        <div class="mt-3 border-t pt-3 dark:border-gray-700">
+          <div class="flex justify-between text-lg">
+            <span>Total</span>
+            <b id="orderTotal">₦0</b>
+          </div>
+        </div>
+      </div>
+
+      <div id="orderItems" class="mt-6 space-y-3 text-left"></div>
+
+      <div class="mt-8 grid gap-3 sm:grid-cols-2">
+        <a href="index.html" class="rounded-xl bg-black py-3 text-center font-bold text-white dark:bg-white dark:text-black">Continue Shopping</a>
+        <a href="orders.html" class="rounded-xl border py-3 text-center font-bold dark:border-gray-700">View Orders</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script src="success.js"></script>
+</body>
+</html>

@@ -1,0 +1,318 @@
+{
+  "products": [
+    {
+      "id": "1",
+      "name": "Noise-Cancelling Wireless Headphones",
+      "category": "Electronics",
+      "price": 85000,
+      "rating": 4.7,
+      "stock": 12,
+      "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
+      "description": "Comfortable wireless headphones with clear sound, deep bass and active noise cancellation."
+    },
+    {
+      "id": "2",
+      "name": "Smart Watch Series 7",
+      "category": "Electronics",
+      "price": 65000,
+      "rating": 4.5,
+      "stock": 8,
+      "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+      "description": "A stylish smartwatch for tracking daily activity and notifications."
+    },
+    {
+      "id": "3",
+      "name": "Minimalist Backpack",
+      "category": "Fashion",
+      "price": 32000,
+      "rating": 4.6,
+      "stock": 15,
+      "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
+      "description": "A durable everyday backpack for school, work and travel."
+    },
+    {
+      "id": "4",
+      "name": "Classic Sneakers",
+      "category": "Fashion",
+      "price": 48000,
+      "rating": 4.4,
+      "stock": 10,
+      "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+      "description": "Comfortable everyday sneakers with a clean classic design."
+    },
+    {
+      "id": "5",
+      "name": "Mechanical Gaming Keyboard",
+      "category": "Gaming",
+      "price": 55000,
+      "rating": 4.8,
+      "stock": 7,
+      "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
+      "description": "A responsive mechanical keyboard made for gaming and long typing sessions."
+    },
+    {
+      "id": "6",
+      "name": "Wireless Gaming Mouse",
+      "category": "Gaming",
+      "price": 28000,
+      "rating": 4.5,
+      "stock": 14,
+      "image": "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
+      "description": "A lightweight wireless mouse with accurate tracking and comfortable controls."
+    },
+    {
+      "id": "7",
+      "name": "Ceramic Coffee Mug",
+      "category": "Home",
+      "price": 14500,
+      "rating": 4.3,
+      "stock": 20,
+      "image": "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80",
+      "description": "A simple ceramic mug for coffee, tea and everyday use."
+    },
+    {
+      "id": "8",
+      "name": "Minimal Desk Lamp",
+      "category": "Home",
+      "price": 26000,
+      "rating": 4.6,
+      "stock": 11,
+      "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
+      "description": "A clean modern lamp for your desk or bedside table."
+    }
+  ],
+  "cart": [
+    {
+      "productId": "8",
+      "name": "Minimal Desk Lamp",
+      "title": "Minimal Desk Lamp",
+      "price": 26000,
+      "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
+      "quantity": 1,
+      "custom": false,
+      "id": "zXODZJhYV8I"
+    }
+  ],
+  "orders": [
+    {
+      "customer": {
+        "name": "Muhammad Salisu Ishaq",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09040190869",
+        "address": "No 38 jeje quarters Akinyele town",
+        "city": "Ibadan"
+      },
+      "items": [
+        {
+          "productId": "1",
+          "name": "Noise-Cancelling Wireless Headphones",
+          "price": 85000,
+          "quantity": 2,
+          "total": 170000,
+          "custom": false
+        }
+      ],
+      "subtotal": 170000,
+      "deliveryFee": 2500,
+      "discount": 0,
+      "total": 172500,
+      "promoCode": null,
+      "paymentMethod": "Paystack",
+      "paymentStatus": "paid",
+      "reference": "T694869450806227",
+      "status": "Payment successful",
+      "createdAt": "2026-09-07T09:36:02.791Z",
+      "id": "kN63c1FvEqQ"
+    },
+    {
+      "customer": {
+        "name": "Muhammad Salisu Ishaq",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09040190869",
+        "address": "No 38 jeje quarters Akinyele town",
+        "city": "Ibadan"
+      },
+      "items": [
+        {
+          "productId": "4",
+          "name": "Classic Sneakers",
+          "price": 48000,
+          "quantity": 1,
+          "total": 48000,
+          "custom": false
+        }
+      ],
+      "subtotal": 48000,
+      "deliveryFee": 2500,
+      "discount": 4800,
+      "total": 45700,
+      "promoCode": "NYX10",
+      "paymentMethod": "Pay on Delivery",
+      "paymentStatus": "pending",
+      "reference": null,
+      "status": "Order placed",
+      "createdAt": "2026-09-07T09:38:16.186Z",
+      "id": "_r628zDaWcM"
+    },
+    {
+      "customer": {
+        "name": "Muhammad Salisu Ishaq",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09040190869",
+        "address": "No 38 jeje quarters Akinyele town",
+        "city": "Ibadan"
+      },
+      "items": [
+        {
+          "productId": "4",
+          "name": "Classic Sneakers",
+          "price": 48000,
+          "quantity": 1,
+          "total": 48000,
+          "custom": false
+        }
+      ],
+      "subtotal": 48000,
+      "deliveryFee": 2500,
+      "discount": 0,
+      "total": 50500,
+      "promoCode": null,
+      "paymentMethod": "Paystack",
+      "paymentStatus": "paid",
+      "reference": "T612500367046592",
+      "status": "Payment successful",
+      "createdAt": "2026-09-07T09:39:49.686Z",
+      "id": "94oljK8wYqk"
+    },
+    {
+      "customer": {
+        "name": "Muhammad Salisu Ishaq",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09040190869",
+        "address": "No 38 jeje quarters Akinyele town",
+        "city": "Ibadan"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "Smart Watch Series 7",
+          "price": 65000,
+          "quantity": 1,
+          "total": 65000,
+          "custom": false
+        }
+      ],
+      "subtotal": 65000,
+      "deliveryFee": 2500,
+      "discount": 0,
+      "total": 67500,
+      "promoCode": null,
+      "paymentMethod": "Paystack",
+      "paymentStatus": "paid",
+      "reference": "T908803150463050",
+      "status": "Payment successful",
+      "createdAt": "2026-09-07T10:01:56.656Z",
+      "id": "cm3-ngU7haE"
+    },
+    {
+      "customer": {
+        "name": "Muhammad Salisu Ishaq",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09040190869",
+        "address": "No 38 jeje quarters Akinyele town",
+        "city": "Ibadan"
+      },
+      "items": [
+        {
+          "productId": "3",
+          "name": "Minimalist Backpack",
+          "price": 32000,
+          "quantity": 1,
+          "total": 32000,
+          "custom": false
+        }
+      ],
+      "subtotal": 32000,
+      "deliveryFee": 2500,
+      "discount": 0,
+      "total": 34500,
+      "promoCode": null,
+      "paymentMethod": "Pay on Delivery",
+      "paymentStatus": "pending",
+      "reference": null,
+      "status": "Order placed",
+      "createdAt": "2026-09-07T10:12:46.908Z",
+      "id": "7Mlxx_LxFfY"
+    },
+    {
+      "customer": {
+        "name": "Muhammad Salisu Ishaq",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09040190869",
+        "address": "No 38 jeje quarters Akinyele town",
+        "city": "Ibadan"
+      },
+      "items": [
+        {
+          "productId": "2",
+          "name": "Smart Watch Series 7",
+          "price": 65000,
+          "quantity": 2,
+          "total": 130000,
+          "custom": false
+        },
+        {
+          "productId": "4",
+          "name": "Classic Sneakers",
+          "price": 48000,
+          "quantity": 1,
+          "total": 48000,
+          "custom": false
+        }
+      ],
+      "subtotal": 178000,
+      "deliveryFee": 2500,
+      "discount": 17800,
+      "total": 162700,
+      "promoCode": "NYX10",
+      "paymentMethod": "Paystack",
+      "paymentStatus": "paid",
+      "reference": "T619065228234249",
+      "status": "Payment successful",
+      "createdAt": "2026-09-07T10:19:03.156Z",
+      "id": "s6HZAYImdfo"
+    },
+    {
+      "customer": {
+        "name": "Muhammad Salisu Ishaq",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09040190869",
+        "address": "No 38 jeje quarters Akinyele town",
+        "city": "Ibadan"
+      },
+      "items": [
+        {
+          "productId": "4",
+          "name": "Classic Sneakers",
+          "price": 48000,
+          "quantity": 1,
+          "total": 48000,
+          "custom": false
+        }
+      ],
+      "subtotal": 48000,
+      "deliveryFee": 2500,
+      "discount": 0,
+      "total": 50500,
+      "promoCode": null,
+      "paymentMethod": "Paystack",
+      "paymentStatus": "paid",
+      "reference": "T822679026317003",
+      "status": "Payment successful",
+      "createdAt": "2026-09-07T10:33:35.170Z",
+      "id": "nU71JQ_nxmc"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json",
+  "users": []
+}

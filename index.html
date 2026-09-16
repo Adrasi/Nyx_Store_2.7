@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nyx Store</title>
+  <link rel="stylesheet" href="tailwind.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('nyxTheme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white">
+
+  <header class="sticky top-0 z-30 border-b bg-white/90 backdrop-blur dark:border-gray-800 dark:bg-gray-950/90">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
+      <a href="index.html" class="text-2xl font-black">Nyx<span class="text-gray-400">Store</span></a>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" aria-label="Toggle dark mode" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">🌙</button>
+        <a href="orders.html" class="hidden rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900 sm:block">Orders</a>
+        <a id="accountLink" href="login.html" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">Login</a>
+        <button id="cartBtn" class="rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black">
+          Cart <span id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-8">
+
+    <section class="rounded-3xl bg-black p-8 text-white dark:bg-white dark:text-black md:p-12">
+      <p class="mb-3 text-xs font-bold uppercase tracking-[.3em] opacity-60">Nyx Store</p>
+      <h1 class="max-w-2xl text-4xl font-black md:text-6xl">Everyday essentials, delivered with ease.</h1>
+      <p class="mt-4 max-w-xl opacity-70">Curated electronics, fashion, gaming gear and home goods — with a fast, secure checkout every time.</p>
+    </section>
+
+    <section class="mt-8 flex flex-col gap-3 md:flex-row">
+      <input id="searchInput" class="w-full rounded-xl border bg-white px-4 py-3 outline-none dark:border-gray-800 dark:bg-gray-900" placeholder="Search products...">
+      <select id="categoryFilter" class="rounded-xl border bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
+        <option value="all">All categories</option>
+      </select>
+      <select id="sortSelect" class="rounded-xl border bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
+        <option value="featured">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+        <option value="rating">Top rated</option>
+      </select>
+    </section>
+
+    <p id="status" class="py-8 text-center text-gray-500">Loading products...</p>
+
+    <section id="productGrid" class="mt-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"></section>
+
+  </main>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white shadow-xl"></div>
+
+  <aside id="cartDrawer" class="fixed inset-y-0 right-0 z-40 hidden w-full max-w-md border-l bg-white p-5 shadow-2xl dark:border-gray-800 dark:bg-gray-950">
+    <div class="flex items-center justify-between">
+      <h2 class="text-2xl font-black">Your Cart</h2>
+      <button id="closeCartBtn" class="rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-900">✕</button>
+    </div>
+    <div id="cartItems" class="mt-6 space-y-4"></div>
+    <div class="mt-6 border-t pt-5 dark:border-gray-800">
+      <div class="flex justify-between text-lg font-bold">
+        <span>Total</span>
+        <span id="cartTotal">₦0</span>
+      </div>
+      <button id="checkoutBtn" class="mt-4 w-full rounded-xl bg-black py-3 font-bold text-white dark:bg-white dark:text-black">Checkout</button>
+    </div>
+  </aside>
+
+  <script src="config.js"></script>
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

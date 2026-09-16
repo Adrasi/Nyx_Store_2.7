@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Orders | Nyx Store</title>
+  <link rel="stylesheet" href="tailwind.css">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('nyxTheme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) document.documentElement.classList.add('dark');
+    })();
+  </script>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white">
+
+  <main class="mx-auto max-w-5xl px-4 py-10">
+
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-gray-500">Nyx Store</p>
+        <h1 class="text-4xl font-black">Orders</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggle" aria-label="Toggle dark mode" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">🌙</button>
+        <a id="accountLink" href="login.html" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">Login</a>
+        <a href="index.html" class="rounded-xl bg-black px-4 py-2 font-semibold text-white dark:bg-white dark:text-black">Store</a>
+      </div>
+    </div>
+
+    <div id="orders" class="mt-8 space-y-5">Loading...</div>
+
+  </main>
+
+  <script src="config.js"></script>
+  <script src="theme.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const money = n =>
+      new Intl.NumberFormat('en-NG', {
+        style: 'currency',
+        currency: 'NGN',
+        maximumFractionDigits: 0
+      }).format(Number(n) || 0);
+
+    async function load() {
+      try {
+        const r = await fetch(API_URL + '/orders');
+        let data = await r.json();
+        const user = JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
+        if (!user) { location.href = 'login.html?redirect=orders.html'; return; }
+        data = data.filter(o => String(o.userId || '') === String(user.id) || String(o.userEmail || o.customer?.email || '').toLowerCase() === String(user.email || '').toLowerCase());
+
+        data.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+        document.getElementById('orders').innerHTML = data.length
+          ? data
+              .map(
+                o => `
+                  <article class="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-900">
+                    <div class="flex flex-col justify-between gap-3 sm:flex-row">
+                      <div>
+                        <p class="text-sm text-gray-500">${o.createdAt ? new Date(o.createdAt).toLocaleString('en-NG') : ''}</p>
+                        <h2 class="mt-1 text-xl font-black">Order #${o.id}</h2>
+                      </div>
+                      <div class="text-left sm:text-right">
+                        <p class="font-bold">${money(o.total)}</p>
+                        <p class="text-sm text-green-600">${o.status || 'Order placed'}</p>
+                      </div>
+                    </div>
+                    <div class="mt-5 border-t pt-4 dark:border-gray-800">
+                      ${(o.items || [])
+                        .map(
+                          i => `
+                            <div class="flex justify-between py-1 text-sm">
+                              <span>${i.name || i.title || 'Unnamed product'} × ${i.quantity || 1}</span>
+                              <span>${money(i.total)}</span>
+                            </div>
+                          `
+                        )
+                        .join('')}
+                    </div>
+                  </article>
+                `
+              )
+              .join('')
+          : '<div class="rounded-2xl bg-white p-10 text-center dark:bg-gray-900">No orders yet.</div>';
+      } catch (e) {
+        document.getElementById('orders').textContent = 'Could not load orders. Make sure JSON Server is running.';
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

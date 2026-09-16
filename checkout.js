@@ -1,0 +1,240 @@
+// API_URL now comes from config.js (loaded before this file)
+const PAYSTACK_PUBLIC_KEY = 'pk_test_1fc6550d0fb64b9cf68439177ea77ea542389203';
+const DELIVERY_FEE = 2500;
+
+const PROMO_CODES = {
+  NYX10: 0.1,
+  WELCOME15: 0.15
+};
+
+let cart = [];
+let discount = 0;
+let appliedPromoCode = null;
+const currentUser = JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  new Intl.NumberFormat('en-NG', {
+    style: 'currency',
+    currency: 'NGN',
+    maximumFractionDigits: 0
+  }).format(Number(n) || 0);
+
+function message(text, error = true) {
+  const el = $('checkoutMessage');
+  el.textContent = text;
+  el.className = `mt-4 rounded-xl p-4 ${error ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
+}
+
+function normalize(x) {
+  return {
+    id: x.id,
+    productId: x.productId ?? x.id,
+    name: x.name ?? x.title ?? 'Unnamed product',
+    title: x.title ?? x.name ?? 'Unnamed product',
+    price: Number(x.price) || 0,
+    image: x.image || '',
+    quantity: Math.max(1, Number(x.quantity ?? x.qty ?? 1)),
+    custom: Boolean(x.custom)
+  };
+}
+
+async function load() {
+  if (!currentUser) {
+    location.href = 'login.html?redirect=checkout.html';
+    return;
+  }
+  $('customerName').value = currentUser.name || '';
+  $('customerEmail').value = currentUser.email || '';
+
+  try {
+    const r = await fetch(API_URL + '/cart');
+    if (!r.ok) throw Error();
+    cart = (await r.json()).map(normalize);
+    if (!cart.length) {
+      message('Your cart is empty.');
+      $('placeOrderBtn').disabled = true;
+      return;
+    }
+    render();
+  } catch (e) {
+    message('Could not load your cart. Make sure JSON Server is running on port 3000.');
+  }
+}
+
+function subtotal() {
+  return cart.reduce((s, x) => s + x.price * x.quantity, 0);
+}
+
+function promoMessage(text, ok) {
+  const el = $('promoMessage');
+  el.textContent = text;
+  el.className = `mt-2 text-sm ${ok ? 'text-green-600' : 'text-red-500'}`;
+}
+
+function applyPromo() {
+  const code = $('promoInput').value.trim().toUpperCase();
+  if (!code) return;
+
+  const rate = PROMO_CODES[code];
+  if (!rate) {
+    discount = 0;
+    appliedPromoCode = null;
+    promoMessage('That promo code is not valid.', false);
+    render();
+    return;
+  }
+
+  appliedPromoCode = code;
+  discount = Math.round(subtotal() * rate);
+  promoMessage(`"${code}" applied — ${rate * 100}% off.`, true);
+  render();
+}
+
+function render() {
+  const sub = subtotal();
+  const total = Math.max(sub + DELIVERY_FEE - discount, 0);
+
+  $('summaryItems').innerHTML = cart
+    .map(
+      x => `
+        <div class="flex items-center gap-3">
+          <img src="${x.image}" class="h-14 w-14 rounded-lg object-cover">
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold">${x.title || x.name}</p>
+            <p class="text-sm text-gray-500">${x.quantity} × ${money(x.price)}</p>
+          </div>
+          <b>${money(x.price * x.quantity)}</b>
+        </div>
+      `
+    )
+    .join('');
+
+  $('subtotal').textContent = money(sub);
+  $('discountAmount').textContent = '−' + money(discount);
+  $('discountRow').classList.toggle('hidden', discount <= 0);
+  $('discountRow').classList.toggle('flex', discount > 0);
+  $('grandTotal').textContent = money(total);
+  $('placeOrderBtn').textContent =
+    document.querySelector('input[name="paymentMethod"]:checked').value === 'Paystack'
+      ? 'Pay with Paystack'
+      : 'Place Order';
+}
+
+async function saveOrder(paymentStatus, reference = null, paymentMethod = 'Paystack') {
+  const sub = subtotal();
+  const total = Math.max(sub + DELIVERY_FEE - discount, 0);
+
+  const order = {
+    userId: currentUser.id,
+    userEmail: currentUser.email,
+    userName: currentUser.name,
+    customer: {
+      name: $('customerName').value.trim(),
+      email: $('customerEmail').value.trim(),
+      phone: $('customerPhone').value.trim(),
+      address: $('customerAddress').value.trim(),
+      city: $('customerCity').value.trim()
+    },
+    items: cart.map(x => ({
+      productId: x.productId,
+      name: x.title || x.name,
+      price: x.price,
+      quantity: x.quantity,
+      total: x.price * x.quantity,
+      custom: x.custom
+    })),
+    subtotal: sub,
+    deliveryFee: DELIVERY_FEE,
+    discount,
+    total,
+    promoCode: appliedPromoCode,
+    paymentMethod,
+    paymentStatus,
+    reference,
+    status: paymentStatus === 'paid' ? 'Payment successful' : 'Order placed',
+    createdAt: new Date().toISOString()
+  };
+
+  const r = await fetch(API_URL + '/orders', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(order)
+  });
+  if (!r.ok) throw Error('Order save failed');
+
+  const saved = await r.json();
+
+  await Promise.all(
+    cart.map(x => fetch(API_URL + '/cart/' + encodeURIComponent(x.id), { method: 'DELETE' }))
+  );
+
+  localStorage.setItem('nyxLastOrder', JSON.stringify(saved));
+  location.href = 'success.html?orderId=' + encodeURIComponent(saved.id);
+}
+
+async function placeOrder(e) {
+  e.preventDefault();
+
+  const form = $('checkoutForm');
+  if (!form.reportValidity()) return;
+
+  const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+  const button = $('placeOrderBtn');
+  button.disabled = true;
+
+  if (method === 'Pay on Delivery') {
+    button.textContent = 'Placing order...';
+    try {
+      await saveOrder('pending', null, method);
+    } catch (err) {
+      console.error(err);
+      message('Could not place the order.');
+      button.disabled = false;
+      render();
+    }
+    return;
+  }
+
+  if (typeof PaystackPop === 'undefined') {
+    message('Payment popup failed to load. Check your internet connection and refresh the page.');
+    button.disabled = false;
+    render();
+    return;
+  }
+
+  const total = Math.max(subtotal() + DELIVERY_FEE - discount, 0);
+
+  button.textContent = 'Opening Paystack...';
+
+  const popup = new PaystackPop();
+  popup.newTransaction({
+    key: PAYSTACK_PUBLIC_KEY,
+    email: $('customerEmail').value.trim(),
+    amount: Math.round(total * 100), // Paystack expects kobo
+    currency: 'NGN',
+    onSuccess: async transaction => {
+      button.textContent = 'Saving order...';
+      try {
+        await saveOrder('paid', transaction.reference, 'Paystack');
+      } catch (err) {
+        console.error(err);
+        message('Payment succeeded, but the order could not be saved. Check JSON Server and do not pay again yet.');
+        button.disabled = false;
+      }
+    },
+    onCancel: () => {
+      message('Payment cancelled. Your cart is still safe.');
+      button.disabled = false;
+      render();
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('input[name="paymentMethod"]').forEach(x => x.addEventListener('change', render));
+  $('checkoutForm').addEventListener('submit', placeOrder);
+  $('promoApplyBtn').addEventListener('click', applyPromo);
+  load();
+});
