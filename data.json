@@ -81,18 +81,7 @@
       "description": "A clean modern lamp for your desk or bedside table."
     }
   ],
-  "cart": [
-    {
-      "productId": "8",
-      "name": "Minimal Desk Lamp",
-      "title": "Minimal Desk Lamp",
-      "price": 26000,
-      "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
-      "quantity": 1,
-      "custom": false,
-      "id": "zXODZJhYV8I"
-    }
-  ],
+  "cart": [],
   "orders": [
     {
       "customer": {
@@ -311,8 +300,49 @@
       "status": "Payment successful",
       "createdAt": "2026-09-07T10:33:35.170Z",
       "id": "nU71JQ_nxmc"
+    },
+    {
+      "userId": 1,
+      "userEmail": "adramuhammad3@gmail.com",
+      "userName": "Muhammad",
+      "customer": {
+        "name": "Muhammad",
+        "email": "adramuhammad3@gmail.com",
+        "phone": "09164210882",
+        "address": "no 38 jeje quarters",
+        "city": "oyo"
+      },
+      "items": [
+        {
+          "productId": "8",
+          "name": "Minimal Desk Lamp",
+          "price": 26000,
+          "quantity": 1,
+          "total": 26000,
+          "custom": false
+        }
+      ],
+      "subtotal": 26000,
+      "deliveryFee": 2500,
+      "discount": 0,
+      "total": 28500,
+      "promoCode": null,
+      "paymentMethod": "Paystack",
+      "paymentStatus": "paid",
+      "reference": "T588947194253172",
+      "status": "Payment successful",
+      "createdAt": "2026-09-16T13:20:53.564Z",
+      "id": "UU3kTM2"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json",
-  "users": []
+  "users": [
+    {
+      "name": "Muhammad",
+      "email": "adramuhammad3@gmail.com",
+      "passwordHash": "a5273e6144ccc43bb7a8dd06ec612825591fcb737e00fb03c8f224240f29096c",
+      "createdAt": "2026-09-16T13:18:04.431Z",
+      "id": 1
+    }
+  ]
 }
