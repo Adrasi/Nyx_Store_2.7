@@ -8,11 +8,25 @@ const PROMO_CODES = {
 };
 
 let cart = [];
-let discount = 0;
 let appliedPromoCode = null;
-const currentUser = JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
+const currentUser = (() => {
+  try {
+    return JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
+  } catch {
+    return null;
+  }
+})();
 
 const $ = id => document.getElementById(id);
+
+const escapeHtml = str =>
+  String(str ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
 
 const money = n =>
   new Intl.NumberFormat('en-NG', {
@@ -23,16 +37,18 @@ const money = n =>
 
 function message(text, error = true) {
   const el = $('checkoutMessage');
+  if (!el) return;
   el.textContent = text;
   el.className = `mt-4 rounded-xl p-4 ${error ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`;
 }
 
 function normalize(x) {
+  const fallbackName = x.name ?? x.title ?? 'Unnamed product';
   return {
     id: x.id,
     productId: x.productId ?? x.id,
-    name: x.name ?? x.title ?? 'Unnamed product',
-    title: x.title ?? x.name ?? 'Unnamed product',
+    name: fallbackName,
+    title: fallbackName,
     price: Number(x.price) || 0,
     image: x.image || '',
     quantity: Math.max(1, Number(x.quantity ?? x.qty ?? 1)),
@@ -40,13 +56,17 @@ function normalize(x) {
   };
 }
 
+function getSelectedPaymentMethod() {
+  return document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Paystack';
+}
+
 async function load() {
   if (!currentUser) {
     location.href = 'login.html?redirect=checkout.html';
     return;
   }
-  $('customerName').value = currentUser.name || '';
-  $('customerEmail').value = currentUser.email || '';
+  if ($('customerName')) $('customerName').value = currentUser.name || '';
+  if ($('customerEmail')) $('customerEmail').value = currentUser.email || '';
 
   try {
     const r = await fetch(API_URL + '/cart');
@@ -54,12 +74,12 @@ async function load() {
     cart = (await r.json()).map(normalize);
     if (!cart.length) {
       message('Your cart is empty.');
-      $('placeOrderBtn').disabled = true;
+      if ($('placeOrderBtn')) $('placeOrderBtn').disabled = true;
       return;
     }
     render();
   } catch (e) {
-    message('Could not load your cart. Make sure JSON Server is running on port 3000.');
+    message('Could not load your cart. Please refresh and try again.');
   }
 }
 
@@ -67,19 +87,24 @@ function subtotal() {
   return cart.reduce((s, x) => s + x.price * x.quantity, 0);
 }
 
+function getDiscount(sub = subtotal()) {
+  if (!appliedPromoCode || !PROMO_CODES[appliedPromoCode]) return 0;
+  return Math.round(sub * PROMO_CODES[appliedPromoCode]);
+}
+
 function promoMessage(text, ok) {
   const el = $('promoMessage');
+  if (!el) return;
   el.textContent = text;
   el.className = `mt-2 text-sm ${ok ? 'text-green-600' : 'text-red-500'}`;
 }
 
 function applyPromo() {
-  const code = $('promoInput').value.trim().toUpperCase();
+  const code = ($('promoInput')?.value || '').trim().toUpperCase();
   if (!code) return;
 
   const rate = PROMO_CODES[code];
   if (!rate) {
-    discount = 0;
     appliedPromoCode = null;
     promoMessage('That promo code is not valid.', false);
     render();
@@ -87,43 +112,53 @@ function applyPromo() {
   }
 
   appliedPromoCode = code;
-  discount = Math.round(subtotal() * rate);
   promoMessage(`"${code}" applied — ${rate * 100}% off.`, true);
   render();
 }
 
 function render() {
   const sub = subtotal();
+  const discount = getDiscount(sub);
   const total = Math.max(sub + DELIVERY_FEE - discount, 0);
 
-  $('summaryItems').innerHTML = cart
-    .map(
-      x => `
-        <div class="flex items-center gap-3">
-          <img src="${x.image}" class="h-14 w-14 rounded-lg object-cover">
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold">${x.title || x.name}</p>
-            <p class="text-sm text-gray-500">${x.quantity} × ${money(x.price)}</p>
+  if ($('summaryItems')) {
+    $('summaryItems').innerHTML = cart
+      .map(
+        x => `
+          <div class="flex items-center gap-3">
+            <img
+              src="${escapeHtml(x.image)}"
+              alt="${escapeHtml(x.title || x.name)}"
+              class="h-14 w-14 rounded-lg object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/200x200?text=Nyx'"
+            >
+            <div class="min-w-0 flex-1">
+              <p class="font-semibold">${escapeHtml(x.title || x.name)}</p>
+              <p class="text-sm text-gray-500">${x.quantity} × ${money(x.price)}</p>
+            </div>
+            <b>${money(x.price * x.quantity)}</b>
           </div>
-          <b>${money(x.price * x.quantity)}</b>
-        </div>
-      `
-    )
-    .join('');
+        `
+      )
+      .join('');
+  }
 
-  $('subtotal').textContent = money(sub);
-  $('discountAmount').textContent = '−' + money(discount);
-  $('discountRow').classList.toggle('hidden', discount <= 0);
-  $('discountRow').classList.toggle('flex', discount > 0);
-  $('grandTotal').textContent = money(total);
-  $('placeOrderBtn').textContent =
-    document.querySelector('input[name="paymentMethod"]:checked').value === 'Paystack'
-      ? 'Pay with Paystack'
-      : 'Place Order';
+  if ($('subtotal')) $('subtotal').textContent = money(sub);
+  if ($('discountAmount')) $('discountAmount').textContent = '−' + money(discount);
+  if ($('discountRow')) {
+    $('discountRow').classList.toggle('hidden', discount <= 0);
+    $('discountRow').classList.toggle('flex', discount > 0);
+  }
+  if ($('grandTotal')) $('grandTotal').textContent = money(total);
+  if ($('placeOrderBtn')) {
+    $('placeOrderBtn').textContent =
+      getSelectedPaymentMethod() === 'Paystack' ? 'Pay with Paystack' : 'Place Order';
+  }
 }
 
 async function saveOrder(paymentStatus, reference = null, paymentMethod = 'Paystack') {
   const sub = subtotal();
+  const discount = getDiscount(sub);
   const total = Math.max(sub + DELIVERY_FEE - discount, 0);
 
   const order = {
@@ -166,7 +201,7 @@ async function saveOrder(paymentStatus, reference = null, paymentMethod = 'Payst
 
   const saved = await r.json();
 
-  await Promise.all(
+  await Promise.allSettled(
     cart.map(x => fetch(API_URL + '/cart/' + encodeURIComponent(x.id), { method: 'DELETE' }))
   );
 
@@ -180,7 +215,7 @@ async function placeOrder(e) {
   const form = $('checkoutForm');
   if (!form.reportValidity()) return;
 
-  const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+  const method = getSelectedPaymentMethod();
   const button = $('placeOrderBtn');
   button.disabled = true;
 
@@ -190,7 +225,7 @@ async function placeOrder(e) {
       await saveOrder('pending', null, method);
     } catch (err) {
       console.error(err);
-      message('Could not place the order.');
+      message('Could not place the order. Please try again.');
       button.disabled = false;
       render();
     }
@@ -204,7 +239,8 @@ async function placeOrder(e) {
     return;
   }
 
-  const total = Math.max(subtotal() + DELIVERY_FEE - discount, 0);
+  const sub = subtotal();
+  const total = Math.max(sub + DELIVERY_FEE - getDiscount(sub), 0);
 
   button.textContent = 'Opening Paystack...';
 
@@ -220,7 +256,7 @@ async function placeOrder(e) {
         await saveOrder('paid', transaction.reference, 'Paystack');
       } catch (err) {
         console.error(err);
-        message('Payment succeeded, but the order could not be saved. Check JSON Server and do not pay again yet.');
+        message('Payment succeeded, but the order could not be saved. Do not pay again—contact support with ref: ' + transaction.reference);
         button.disabled = false;
       }
     },
@@ -234,7 +270,7 @@ async function placeOrder(e) {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[name="paymentMethod"]').forEach(x => x.addEventListener('change', render));
-  $('checkoutForm').addEventListener('submit', placeOrder);
-  $('promoApplyBtn').addEventListener('click', applyPromo);
+  $('checkoutForm')?.addEventListener('submit', placeOrder);
+  $('promoApplyBtn')?.addEventListener('click', applyPromo);
   load();
 });

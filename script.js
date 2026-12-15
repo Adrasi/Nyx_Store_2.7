@@ -3,8 +3,18 @@
 let products = [];
 let cart = [];
 let category = 'all';
+const pendingCartIds = new Set();
 
 const $ = id => document.getElementById(id);
+
+const escapeHtml = str =>
+  String(str ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
 
 const money = n =>
   new Intl.NumberFormat('en-NG', {
@@ -23,11 +33,12 @@ function toast(msg) {
 }
 
 function normalizeCartItem(item, product) {
+  const fallbackName = item.name ?? item.title ?? product?.name ?? product?.title ?? 'Unnamed product';
   return {
     id: item.id,
     productId: item.productId ?? product?.id ?? item.id,
-    name: item.name ?? item.title ?? product?.name ?? product?.title ?? 'Unnamed product',
-    title: item.title ?? item.name ?? product?.name ?? product?.title ?? 'Unnamed product',
+    name: fallbackName,
+    title: fallbackName,
     price: Number(item.price ?? product?.price ?? 0),
     image: item.image ?? product?.image ?? '',
     quantity: Math.max(1, Number(item.quantity ?? item.qty ?? 1)),
@@ -37,12 +48,15 @@ function normalizeCartItem(item, product) {
 
 async function load() {
   try {
-    const [p, c] = await Promise.all([fetch(API_URL + '/products'), fetch(API_URL + '/cart')]);
+    const [p, c] = await Promise.all([
+      fetch(API_URL + '/products'),
+      fetch(API_URL + '/cart')
+    ]);
     if (!p.ok || !c.ok) throw Error('Server unavailable');
 
     products = await p.json();
     cart = (await c.json()).map(x =>
-      normalizeCartItem(x, products.find(p => String(p.id) === String(x.productId)))
+      normalizeCartItem(x, products.find(prod => String(prod.id) === String(x.productId)))
     );
 
     buildCategories();
@@ -50,68 +64,94 @@ async function load() {
     renderCart();
   } catch (e) {
     console.error(e);
-    $('status').textContent = 'Could not connect to JSON Server. Run: npx json-server --watch data.json --port 3000';
+    if ($('status')) {
+      $('status').classList.remove('hidden');
+      $('status').textContent = 'Could not load store items right now. Please try again shortly.';
+    }
   }
 }
 
 function buildCategories() {
+  const filter = $('categoryFilter');
+  if (!filter) return;
   const cats = [...new Set(products.map(p => p.category).filter(Boolean))];
-  $('categoryFilter').innerHTML =
+  filter.innerHTML =
     '<option value="all">All categories</option>' +
-    cats.map(c => `<option value="${c}">${c}</option>`).join('');
+    cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 }
 
 function renderProducts() {
-  const q = ($('searchInput')?.value || '').toLowerCase();
+  const grid = $('productGrid');
+  if (!grid) return;
 
-  let list = products.filter(
+  const q = ($('searchInput')?.value || '').trim().toLowerCase();
+
+  const list = products.filter(
     p =>
       (category === 'all' || p.category === category) &&
       (p.name || p.title || '').toLowerCase().includes(q)
   );
 
-  const sort = $('sortSelect').value;
-  if (sort === 'low') list.sort((a, b) => a.price - b.price);
-  if (sort === 'high') list.sort((a, b) => b.price - a.price);
-  if (sort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+  const sort = $('sortSelect')?.value || 'default';
+  if (sort === 'low') list.sort((a, b) => Number(a.price) - Number(b.price));
+  if (sort === 'high') list.sort((a, b) => Number(b.price) - Number(a.price));
+  if (sort === 'rating') list.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
 
-  $('status').classList.toggle('hidden', list.length > 0);
-  $('status').textContent = list.length ? '' : 'No products found.';
+  if ($('status')) {
+    $('status').classList.toggle('hidden', list.length > 0);
+    $('status').textContent = list.length ? '' : 'No products found.';
+  }
 
-  $('productGrid').innerHTML = list
+  grid.innerHTML = list
     .map(p => {
       const cartItem = cart.find(x => String(x.productId) === String(p.id));
+      const isBusy = cartItem ? pendingCartIds.has(String(cartItem.id)) : pendingCartIds.has(`add-${p.id}`);
+      const name = escapeHtml(p.name || p.title || 'Unnamed product');
+      const cat = escapeHtml(p.category || '');
+      const desc = escapeHtml(p.description || '');
+      const img = escapeHtml(p.image || '');
+      const pid = escapeHtml(p.id);
+
       return `
         <article class="flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <img
-            src="${p.image}"
-            alt="${p.name || p.title}"
+            src="${img}"
+            alt="${name}"
             class="h-56 w-full object-cover"
-            onerror="this.src='https://placehold.co/800x600?text=Nyx+Store'"
+            onerror="this.onerror=null;this.src='https://placehold.co/800x600?text=Nyx+Store'"
           >
           <div class="flex flex-1 flex-col p-4">
-            <p class="text-xs uppercase tracking-widest text-gray-500">${p.category || ''}</p>
-            <h2 class="mt-1 font-bold">${p.name || p.title}</h2>
-            <p class="mt-2 text-sm text-gray-500">${p.description || ''}</p>
+            <p class="text-xs uppercase tracking-widest text-gray-500">${cat}</p>
+            <h2 class="mt-1 font-bold">${name}</h2>
+            <p class="mt-2 text-sm text-gray-500">${desc}</p>
             <div class="mt-4 flex items-center justify-between">
               <b>${money(p.price)}</b>
-              <span class="text-sm">★ ${p.rating ?? '—'}</span>
+              <span class="text-sm">★ ${escapeHtml(p.rating ?? '—')}</span>
             </div>
             ${
               cartItem
                 ? `
                   <div class="mt-auto flex items-center justify-between rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
-                    <button onclick="changeQty('${cartItem.id}',-1)" class="h-10 w-10 rounded-lg font-bold hover:bg-white dark:hover:bg-gray-700">−</button>
+                    <button
+                      ${isBusy ? 'disabled' : ''}
+                      onclick="changeQty('${escapeHtml(cartItem.id)}', -1)"
+                      class="h-10 w-10 rounded-lg font-bold hover:bg-white disabled:opacity-50 dark:hover:bg-gray-700"
+                    >−</button>
                     <span class="font-semibold">${cartItem.quantity} in cart</span>
-                    <button onclick="changeQty('${cartItem.id}',1)" class="h-10 w-10 rounded-lg font-bold hover:bg-white dark:hover:bg-gray-700">+</button>
+                    <button
+                      ${isBusy ? 'disabled' : ''}
+                      onclick="changeQty('${escapeHtml(cartItem.id)}', 1)"
+                      class="h-10 w-10 rounded-lg font-bold hover:bg-white disabled:opacity-50 dark:hover:bg-gray-700"
+                    >+</button>
                   </div>
                 `
                 : `
                   <button
-                    data-product-id="${p.id}"
+                    ${isBusy ? 'disabled' : ''}
+                    data-product-id="${pid}"
                     onclick="addToCart(this.dataset.productId)"
-                    class="mt-auto w-full rounded-xl bg-black py-3 font-semibold text-white dark:bg-white dark:text-black"
-                  >Add to Cart</button>
+                    class="mt-auto w-full rounded-xl bg-black py-3 font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black"
+                  >${isBusy ? 'Adding...' : 'Add to Cart'}</button>
                 `
             }
           </div>
@@ -122,6 +162,9 @@ function renderProducts() {
 }
 
 async function addToCart(id) {
+  const key = `add-${id}`;
+  if (pendingCartIds.has(key)) return;
+
   const p = products.find(x => String(x.id) === String(id));
   if (!p) return;
 
@@ -141,6 +184,9 @@ async function addToCart(id) {
     custom: false
   };
 
+  pendingCartIds.add(key);
+  renderProducts();
+
   try {
     const r = await fetch(API_URL + '/cart', {
       method: 'POST',
@@ -150,20 +196,29 @@ async function addToCart(id) {
     if (!r.ok) throw Error();
 
     cart.push(normalizeCartItem(await r.json(), p));
-    renderProducts();
-    renderCart();
     toast('Added to cart');
   } catch (e) {
-    toast('Could not add item. Is JSON Server running?');
+    toast('Could not add item. Please try again.');
+  } finally {
+    pendingCartIds.delete(key);
+    renderProducts();
+    renderCart();
   }
 }
 
 async function changeQty(id, delta) {
-  const item = cart.find(x => String(x.id) === String(id));
+  const key = String(id);
+  if (pendingCartIds.has(key)) return;
+
+  const item = cart.find(x => String(x.id) === key);
   if (!item) return;
 
   const qty = item.quantity + delta;
   if (qty < 1) return removeCart(id);
+
+  pendingCartIds.add(key);
+  renderCart();
+  renderProducts();
 
   try {
     const r = await fetch(API_URL + '/cart/' + encodeURIComponent(id), {
@@ -174,23 +229,34 @@ async function changeQty(id, delta) {
     if (!r.ok) throw Error();
 
     item.quantity = qty;
-    renderCart();
-    renderProducts();
   } catch (e) {
     toast('Could not update quantity');
+  } finally {
+    pendingCartIds.delete(key);
+    renderCart();
+    renderProducts();
   }
 }
 
 async function removeCart(id) {
+  const key = String(id);
+  if (pendingCartIds.has(key)) return;
+
+  pendingCartIds.add(key);
+  renderCart();
+  renderProducts();
+
   try {
     const r = await fetch(API_URL + '/cart/' + encodeURIComponent(id), { method: 'DELETE' });
     if (!r.ok) throw Error();
 
-    cart = cart.filter(x => String(x.id) !== String(id));
-    renderCart();
-    renderProducts();
+    cart = cart.filter(x => String(x.id) !== key);
   } catch (e) {
     toast('Could not remove item');
+  } finally {
+    pendingCartIds.delete(key);
+    renderCart();
+    renderProducts();
   }
 }
 
@@ -198,52 +264,53 @@ function renderCart() {
   const count = cart.reduce((s, x) => s + x.quantity, 0);
   const total = cart.reduce((s, x) => s + x.price * x.quantity, 0);
 
-  $('cartCount').textContent = count;
-  $('cartTotal').textContent = money(total);
+  if ($('cartCount')) $('cartCount').textContent = count;
+  if ($('cartTotal')) $('cartTotal').textContent = money(total);
 
+  if (!$('cartItems')) return;
   $('cartItems').innerHTML = cart.length
     ? cart
-        .map(
-          x => `
+        .map(x => {
+          const isBusy = pendingCartIds.has(String(x.id));
+          const safeId = escapeHtml(x.id);
+          return `
             <div class="flex gap-3 rounded-xl border p-3 dark:border-gray-800">
-              <img src="${x.image}" class="h-16 w-16 rounded-lg object-cover">
+              <img
+                src="${escapeHtml(x.image)}"
+                alt="${escapeHtml(x.title || x.name)}"
+                class="h-16 w-16 rounded-lg object-cover"
+                onerror="this.onerror=null;this.src='https://placehold.co/200x200?text=Nyx'"
+              >
               <div class="min-w-0 flex-1">
-                <p class="truncate font-semibold">${x.title || x.name || 'Unnamed product'}</p>
+                <p class="truncate font-semibold">${escapeHtml(x.title || x.name || 'Unnamed product')}</p>
                 <p class="text-sm text-gray-500">${money(x.price)}</p>
                 <div class="mt-2 flex items-center gap-2">
-                  <button onclick="changeQty('${x.id}',-1)" class="rounded-lg border px-2">−</button>
+                  <button ${isBusy ? 'disabled' : ''} onclick="changeQty('${safeId}', -1)" class="rounded-lg border px-2 disabled:opacity-50">−</button>
                   <span>${x.quantity}</span>
-                  <button onclick="changeQty('${x.id}',1)" class="rounded-lg border px-2">+</button>
-                  <button onclick="removeCart('${x.id}')" class="ml-auto text-sm text-red-500">Remove</button>
+                  <button ${isBusy ? 'disabled' : ''} onclick="changeQty('${safeId}', 1)" class="rounded-lg border px-2 disabled:opacity-50">+</button>
+                  <button ${isBusy ? 'disabled' : ''} onclick="removeCart('${safeId}')" class="ml-auto text-sm text-red-500 disabled:opacity-50">Remove</button>
                 </div>
               </div>
             </div>
-          `
-        )
+          `;
+        })
         .join('')
     : '<p class="py-12 text-center text-gray-500">Your cart is empty.</p>';
 }
 
-$('cartBtn').onclick = () => {
-  $('cartDrawer').classList.remove('hidden');
-};
+$('cartBtn')?.addEventListener('click', () => $('cartDrawer')?.classList.remove('hidden'));
+$('closeCartBtn')?.addEventListener('click', () => $('cartDrawer')?.classList.add('hidden'));
 
-$('closeCartBtn').onclick = () => {
-  $('cartDrawer').classList.add('hidden');
-};
-
-$('checkoutBtn').onclick = () => {
+$('checkoutBtn')?.addEventListener('click', () => {
   if (!cart.length) return toast('Your cart is empty');
   location.href = 'checkout.html';
-};
+});
 
-$('searchInput').oninput = renderProducts;
-
-$('categoryFilter').onchange = e => {
+$('searchInput')?.addEventListener('input', renderProducts);
+$('categoryFilter')?.addEventListener('change', e => {
   category = e.target.value;
   renderProducts();
-};
-
-$('sortSelect').onchange = renderProducts;
+});
+$('sortSelect')?.addEventListener('change', renderProducts);
 
 document.addEventListener('DOMContentLoaded', load);
