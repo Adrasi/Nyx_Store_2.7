@@ -19,10 +19,10 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
       <a href="index.html" class="text-2xl font-black">Nyx<span class="text-gray-400">Store</span></a>
       <div class="flex items-center gap-2">
-        <button id="themeToggle" aria-label="Toggle dark mode" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">🌙</button>
+        <button id="themeToggle" type="button" aria-label="Toggle dark mode" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">🌙</button>
         <a href="orders.html" class="hidden rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900 sm:block">Orders</a>
         <a id="accountLink" href="login.html" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">Login</a>
-        <button id="cartBtn" class="rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black">
+        <button id="cartBtn" type="button" class="rounded-xl bg-black px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-black">
           Cart <span id="cartCount">0</span>
         </button>
       </div>
@@ -38,7 +38,7 @@
     </section>
 
     <section class="mt-8 flex flex-col gap-3 md:flex-row">
-      <input id="searchInput" class="w-full rounded-xl border bg-white px-4 py-3 outline-none dark:border-gray-800 dark:bg-gray-900" placeholder="Search products...">
+      <input id="searchInput" type="search" class="w-full rounded-xl border bg-white px-4 py-3 outline-none dark:border-gray-800 dark:bg-gray-900" placeholder="Search products...">
       <select id="categoryFilter" class="rounded-xl border bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900">
         <option value="all">All categories</option>
       </select>
@@ -58,10 +58,10 @@
 
   <div id="toast" class="fixed bottom-5 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl bg-black px-5 py-3 text-sm font-semibold text-white shadow-xl"></div>
 
-  <aside id="cartDrawer" class="fixed inset-y-0 right-0 z-40 hidden w-full max-w-md border-l bg-white p-5 shadow-2xl dark:border-gray-800 dark:bg-gray-950">
+  <aside id="cartDrawer" class="fixed inset-y-0 right-0 z-40 hidden w-full max-w-md overflow-y-auto border-l bg-white p-5 shadow-2xl dark:border-gray-800 dark:bg-gray-950">
     <div class="flex items-center justify-between">
       <h2 class="text-2xl font-black">Your Cart</h2>
-      <button id="closeCartBtn" class="rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-900">✕</button>
+      <button id="closeCartBtn" type="button" class="rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-900">✕</button>
     </div>
     <div id="cartItems" class="mt-6 space-y-4"></div>
     <div class="mt-6 border-t pt-5 dark:border-gray-800">
@@ -69,7 +69,7 @@
         <span>Total</span>
         <span id="cartTotal">₦0</span>
       </div>
-      <button id="checkoutBtn" class="mt-4 w-full rounded-xl bg-black py-3 font-bold text-white dark:bg-white dark:text-black">Checkout</button>
+      <button id="checkoutBtn" type="button" class="mt-4 w-full rounded-xl bg-black py-3 font-bold text-white dark:bg-white dark:text-black">Checkout</button>
     </div>
   </aside>
 
