@@ -111,6 +111,7 @@ function renderProducts() {
       const desc = escapeHtml(p.description || '');
       const img = escapeHtml(p.image || '');
       const pid = escapeHtml(p.id);
+      const outOfStock = typeof p.stock === 'number' && p.stock <= 0;
 
       return `
         <article class="flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -147,11 +148,11 @@ function renderProducts() {
                 `
                 : `
                   <button
-                    ${isBusy ? 'disabled' : ''}
+                    ${isBusy || outOfStock ? 'disabled' : ''}
                     data-product-id="${pid}"
                     onclick="addToCart(this.dataset.productId)"
                     class="mt-auto w-full rounded-xl bg-black py-3 font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black"
-                  >${isBusy ? 'Adding...' : 'Add to Cart'}</button>
+                  >${outOfStock ? 'Out of Stock' : isBusy ? 'Adding...' : 'Add to Cart'}</button>
                 `
             }
           </div>
@@ -167,6 +168,11 @@ async function addToCart(id) {
 
   const p = products.find(x => String(x.id) === String(id));
   if (!p) return;
+
+  if (typeof p.stock === 'number' && p.stock <= 0) {
+    toast('This item is out of stock');
+    return;
+  }
 
   const existing = cart.find(x => String(x.productId) === String(p.id));
   if (existing) {
@@ -215,6 +221,12 @@ async function changeQty(id, delta) {
 
   const qty = item.quantity + delta;
   if (qty < 1) return removeCart(id);
+
+  const product = products.find(p => String(p.id) === String(item.productId));
+  if (delta > 0 && typeof product?.stock === 'number' && qty > product.stock) {
+    toast(`Only ${product.stock} left in stock`);
+    return;
+  }
 
   pendingCartIds.add(key);
   renderCart();

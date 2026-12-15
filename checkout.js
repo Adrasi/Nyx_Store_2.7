@@ -201,6 +201,28 @@ async function saveOrder(paymentStatus, reference = null, paymentMethod = 'Payst
 
   const saved = await r.json();
 
+  // Decrement stock best-effort for purchased items
+  try {
+    const prodRes = await fetch(API_URL + '/products');
+    if (prodRes.ok) {
+      const latestProducts = await prodRes.json();
+      await Promise.allSettled(
+        cart.map(item => {
+          const prod = latestProducts.find(p => String(p.id) === String(item.productId));
+          if (!prod || typeof prod.stock !== 'number') return Promise.resolve();
+          const nextStock = Math.max(0, prod.stock - item.quantity);
+          return fetch(API_URL + '/products/' + encodeURIComponent(prod.id), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ stock: nextStock })
+          });
+        })
+      );
+    }
+  } catch {
+    // ignore stock sync error so order confirmation still completes
+  }
+
   await Promise.allSettled(
     cart.map(x => fetch(API_URL + '/cart/' + encodeURIComponent(x.id), { method: 'DELETE' }))
   );

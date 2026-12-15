@@ -84,131 +84,15 @@
   "cart": [],
   "orders": [
     {
+      "id": "sample-order-1",
+      "userId": "1",
+      "userEmail": "demo@nyxstore.example",
+      "userName": "Demo Customer",
       "customer": {
-        "name": "Muhammad Salisu Ishaq",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09040190869",
-        "address": "No 38 jeje quarters Akinyele town",
-        "city": "Ibadan"
-      },
-      "items": [
-        {
-          "productId": "1",
-          "name": "Noise-Cancelling Wireless Headphones",
-          "price": 85000,
-          "quantity": 2,
-          "total": 170000,
-          "custom": false
-        }
-      ],
-      "subtotal": 170000,
-      "deliveryFee": 2500,
-      "discount": 0,
-      "total": 172500,
-      "promoCode": null,
-      "paymentMethod": "Paystack",
-      "paymentStatus": "paid",
-      "reference": "T694869450806227",
-      "status": "Payment successful",
-      "createdAt": "2026-09-07T09:36:02.791Z",
-      "id": "kN63c1FvEqQ"
-    },
-    {
-      "customer": {
-        "name": "Muhammad Salisu Ishaq",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09040190869",
-        "address": "No 38 jeje quarters Akinyele town",
-        "city": "Ibadan"
-      },
-      "items": [
-        {
-          "productId": "4",
-          "name": "Classic Sneakers",
-          "price": 48000,
-          "quantity": 1,
-          "total": 48000,
-          "custom": false
-        }
-      ],
-      "subtotal": 48000,
-      "deliveryFee": 2500,
-      "discount": 4800,
-      "total": 45700,
-      "promoCode": "NYX10",
-      "paymentMethod": "Pay on Delivery",
-      "paymentStatus": "pending",
-      "reference": null,
-      "status": "Order placed",
-      "createdAt": "2026-09-07T09:38:16.186Z",
-      "id": "_r628zDaWcM"
-    },
-    {
-      "customer": {
-        "name": "Muhammad Salisu Ishaq",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09040190869",
-        "address": "No 38 jeje quarters Akinyele town",
-        "city": "Ibadan"
-      },
-      "items": [
-        {
-          "productId": "4",
-          "name": "Classic Sneakers",
-          "price": 48000,
-          "quantity": 1,
-          "total": 48000,
-          "custom": false
-        }
-      ],
-      "subtotal": 48000,
-      "deliveryFee": 2500,
-      "discount": 0,
-      "total": 50500,
-      "promoCode": null,
-      "paymentMethod": "Paystack",
-      "paymentStatus": "paid",
-      "reference": "T612500367046592",
-      "status": "Payment successful",
-      "createdAt": "2026-09-07T09:39:49.686Z",
-      "id": "94oljK8wYqk"
-    },
-    {
-      "customer": {
-        "name": "Muhammad Salisu Ishaq",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09040190869",
-        "address": "No 38 jeje quarters Akinyele town",
-        "city": "Ibadan"
-      },
-      "items": [
-        {
-          "productId": "2",
-          "name": "Smart Watch Series 7",
-          "price": 65000,
-          "quantity": 1,
-          "total": 65000,
-          "custom": false
-        }
-      ],
-      "subtotal": 65000,
-      "deliveryFee": 2500,
-      "discount": 0,
-      "total": 67500,
-      "promoCode": null,
-      "paymentMethod": "Paystack",
-      "paymentStatus": "paid",
-      "reference": "T908803150463050",
-      "status": "Payment successful",
-      "createdAt": "2026-09-07T10:01:56.656Z",
-      "id": "cm3-ngU7haE"
-    },
-    {
-      "customer": {
-        "name": "Muhammad Salisu Ishaq",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09040190869",
-        "address": "No 38 jeje quarters Akinyele town",
+        "name": "Demo Customer",
+        "email": "demo@nyxstore.example",
+        "phone": "08000000000",
+        "address": "12 Sample Street",
         "city": "Ibadan"
       },
       "items": [
@@ -230,119 +114,16 @@
       "paymentStatus": "pending",
       "reference": null,
       "status": "Order placed",
-      "createdAt": "2026-09-07T10:12:46.908Z",
-      "id": "7Mlxx_LxFfY"
-    },
-    {
-      "customer": {
-        "name": "Muhammad Salisu Ishaq",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09040190869",
-        "address": "No 38 jeje quarters Akinyele town",
-        "city": "Ibadan"
-      },
-      "items": [
-        {
-          "productId": "2",
-          "name": "Smart Watch Series 7",
-          "price": 65000,
-          "quantity": 2,
-          "total": 130000,
-          "custom": false
-        },
-        {
-          "productId": "4",
-          "name": "Classic Sneakers",
-          "price": 48000,
-          "quantity": 1,
-          "total": 48000,
-          "custom": false
-        }
-      ],
-      "subtotal": 178000,
-      "deliveryFee": 2500,
-      "discount": 17800,
-      "total": 162700,
-      "promoCode": "NYX10",
-      "paymentMethod": "Paystack",
-      "paymentStatus": "paid",
-      "reference": "T619065228234249",
-      "status": "Payment successful",
-      "createdAt": "2026-09-07T10:19:03.156Z",
-      "id": "s6HZAYImdfo"
-    },
-    {
-      "customer": {
-        "name": "Muhammad Salisu Ishaq",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09040190869",
-        "address": "No 38 jeje quarters Akinyele town",
-        "city": "Ibadan"
-      },
-      "items": [
-        {
-          "productId": "4",
-          "name": "Classic Sneakers",
-          "price": 48000,
-          "quantity": 1,
-          "total": 48000,
-          "custom": false
-        }
-      ],
-      "subtotal": 48000,
-      "deliveryFee": 2500,
-      "discount": 0,
-      "total": 50500,
-      "promoCode": null,
-      "paymentMethod": "Paystack",
-      "paymentStatus": "paid",
-      "reference": "T822679026317003",
-      "status": "Payment successful",
-      "createdAt": "2026-09-07T10:33:35.170Z",
-      "id": "nU71JQ_nxmc"
-    },
-    {
-      "userId": 1,
-      "userEmail": "adramuhammad3@gmail.com",
-      "userName": "Muhammad",
-      "customer": {
-        "name": "Muhammad",
-        "email": "adramuhammad3@gmail.com",
-        "phone": "09164210882",
-        "address": "no 38 jeje quarters",
-        "city": "oyo"
-      },
-      "items": [
-        {
-          "productId": "8",
-          "name": "Minimal Desk Lamp",
-          "price": 26000,
-          "quantity": 1,
-          "total": 26000,
-          "custom": false
-        }
-      ],
-      "subtotal": 26000,
-      "deliveryFee": 2500,
-      "discount": 0,
-      "total": 28500,
-      "promoCode": null,
-      "paymentMethod": "Paystack",
-      "paymentStatus": "paid",
-      "reference": "T588947194253172",
-      "status": "Payment successful",
-      "createdAt": "2026-09-16T13:20:53.564Z",
-      "id": "UU3kTM2"
+      "createdAt": "2026-09-07T10:12:46.908Z"
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json",
   "users": [
     {
-      "name": "Muhammad",
-      "email": "adramuhammad3@gmail.com",
+      "id": "1",
+      "name": "Demo Customer",
+      "email": "demo@nyxstore.example",
       "passwordHash": "a5273e6144ccc43bb7a8dd06ec612825591fcb737e00fb03c8f224240f29096c",
-      "createdAt": "2026-09-16T13:18:04.431Z",
-      "id": 1
+      "createdAt": "2026-09-16T13:18:04.431Z"
     }
   ]
 }
