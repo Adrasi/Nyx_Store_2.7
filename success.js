@@ -1,11 +1,28 @@
 // API_URL now comes from config.js (loaded before this file)
 
+const escapeHtml = str =>
+  String(str ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+
 const money = n =>
   new Intl.NumberFormat('en-NG', {
     style: 'currency',
     currency: 'NGN',
     maximumFractionDigits: 0
   }).format(Number(n) || 0);
+
+function readCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
+  } catch {
+    return null;
+  }
+}
 
 async function load() {
   const id = new URLSearchParams(location.search).get('orderId');
@@ -16,48 +33,63 @@ async function load() {
       const r = await fetch(API_URL + '/orders/' + encodeURIComponent(id));
       if (r.ok) order = await r.json();
     }
-  } catch (e) {
+  } catch {
     // ignore — fall back to localStorage below
   }
 
   if (!order) {
     try {
       order = JSON.parse(localStorage.getItem('nyxLastOrder') || 'null');
-    } catch (e) {
+    } catch {
       // ignore — order stays undefined
     }
   }
 
+  const user = readCurrentUser();
+
   if (!order) {
-    const user = JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
     const name = user?.name || 'Nyx';
     const greeting = document.getElementById('successGreeting');
     if (greeting) greeting.textContent = `Order Successful, ${name}!`;
 
-    document.getElementById('orderId').textContent = 'Unavailable';
+    const orderIdEl = document.getElementById('orderId');
+    if (orderIdEl) orderIdEl.textContent = 'Unavailable';
     return;
   }
 
-  const user = JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
   const name = order.userName || order.customer?.name || user?.name || 'Nyx';
   const greeting = document.getElementById('successGreeting');
   if (greeting) greeting.textContent = `Order Successful, ${name}!`;
 
-  document.getElementById('orderId').textContent = '#' + order.id;
-  document.getElementById('paymentMethod').textContent = order.paymentMethod || '—';
-  document.getElementById('orderStatus').textContent = order.status || 'Order placed';
-  document.getElementById('orderTotal').textContent = money(order.total);
+  if (document.getElementById('orderId')) {
+    document.getElementById('orderId').textContent = '#' + order.id;
+  }
+  if (document.getElementById('paymentMethod')) {
+    document.getElementById('paymentMethod').textContent = order.paymentMethod || '—';
+  }
+  if (document.getElementById('orderStatus')) {
+    document.getElementById('orderStatus').textContent = order.status || 'Order placed';
+  }
+  if (document.getElementById('orderTotal')) {
+    document.getElementById('orderTotal').textContent = money(order.total);
+  }
 
-  document.getElementById('orderItems').innerHTML = (order.items || [])
-    .map(
-      x => `
-        <div class="flex justify-between border-b pb-3">
-          <span>${x.name || x.title || 'Unnamed product'} × ${x.quantity || 1}</span>
-          <b>${money(x.total)}</b>
-        </div>
-      `
-    )
-    .join('');
+  const itemsEl = document.getElementById('orderItems');
+  if (itemsEl) {
+    itemsEl.innerHTML = (order.items || [])
+      .map(x => {
+        const qty = Math.max(1, Number(x.quantity) || 1);
+        const lineTotal = x.total ?? (Number(x.price) || 0) * qty;
+        const itemName = escapeHtml(x.name || x.title || 'Unnamed product');
+        return `
+          <div class="flex justify-between border-b pb-3">
+            <span>${itemName} × ${qty}</span>
+            <b>${money(lineTotal)}</b>
+          </div>
+        `;
+      })
+      .join('');
+  }
 }
 
 load();

@@ -37,6 +37,15 @@
   <script src="theme.js"></script>
   <script src="auth.js"></script>
   <script>
+    const escapeHtml = str =>
+      String(str ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+
     const money = n =>
       new Intl.NumberFormat('en-NG', {
         style: 'currency',
@@ -45,49 +54,71 @@
       }).format(Number(n) || 0);
 
     async function load() {
+      const container = document.getElementById('orders');
       try {
+        const user = getCurrentUser();
+        if (!user) {
+          location.href = 'login.html?redirect=orders.html';
+          return;
+        }
+
         const r = await fetch(API_URL + '/orders');
+        if (!r.ok) throw Error('Failed to fetch orders');
+
         let data = await r.json();
-        const user = JSON.parse(localStorage.getItem('nyxCurrentUser') || 'null');
-        if (!user) { location.href = 'login.html?redirect=orders.html'; return; }
-        data = data.filter(o => String(o.userId || '') === String(user.id) || String(o.userEmail || o.customer?.email || '').toLowerCase() === String(user.email || '').toLowerCase());
+        data = data.filter(
+          o =>
+            String(o.userId || '') === String(user.id) ||
+            String(o.userEmail || o.customer?.email || '').toLowerCase() ===
+              String(user.email || '').toLowerCase()
+        );
 
         data.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
-        document.getElementById('orders').innerHTML = data.length
+        container.innerHTML = data.length
           ? data
-              .map(
-                o => `
+              .map(o => {
+                const dateLabel = o.createdAt
+                  ? escapeHtml(new Date(o.createdAt).toLocaleString('en-NG'))
+                  : '';
+                const itemsHtml = (o.items || [])
+                  .map(i => {
+                    const qty = Math.max(1, Number(i.quantity) || 1);
+                    const lineTotal = i.total ?? (Number(i.price) || 0) * qty;
+                    return `
+                      <div class="flex justify-between py-1 text-sm">
+                        <span>${escapeHtml(i.name || i.title || 'Unnamed product')} × ${qty}</span>
+                        <span>${money(lineTotal)}</span>
+                      </div>
+                    `;
+                  })
+                  .join('');
+
+                return `
                   <article class="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-900">
                     <div class="flex flex-col justify-between gap-3 sm:flex-row">
                       <div>
-                        <p class="text-sm text-gray-500">${o.createdAt ? new Date(o.createdAt).toLocaleString('en-NG') : ''}</p>
-                        <h2 class="mt-1 text-xl font-black">Order #${o.id}</h2>
+                        <p class="text-sm text-gray-500">${dateLabel}</p>
+                        <h2 class="mt-1 text-xl font-black">Order #${escapeHtml(o.id)}</h2>
                       </div>
                       <div class="text-left sm:text-right">
                         <p class="font-bold">${money(o.total)}</p>
-                        <p class="text-sm text-green-600">${o.status || 'Order placed'}</p>
+                        <p class="text-sm text-green-600">${escapeHtml(o.status || 'Order placed')}</p>
                       </div>
                     </div>
                     <div class="mt-5 border-t pt-4 dark:border-gray-800">
-                      ${(o.items || [])
-                        .map(
-                          i => `
-                            <div class="flex justify-between py-1 text-sm">
-                              <span>${i.name || i.title || 'Unnamed product'} × ${i.quantity || 1}</span>
-                              <span>${money(i.total)}</span>
-                            </div>
-                          `
-                        )
-                        .join('')}
+                      ${itemsHtml}
                     </div>
                   </article>
-                `
-              )
+                `;
+              })
               .join('')
           : '<div class="rounded-2xl bg-white p-10 text-center dark:bg-gray-900">No orders yet.</div>';
       } catch (e) {
-        document.getElementById('orders').textContent = 'Could not load orders. Make sure JSON Server is running.';
+        console.error(e);
+        if (container) {
+          container.textContent = 'Could not load orders right now. Please try again shortly.';
+        }
       }
     }
 
