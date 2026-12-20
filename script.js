@@ -37,6 +37,7 @@ function normalizeCartItem(item, product) {
   return {
     id: item.id,
     productId: item.productId ?? product?.id ?? item.id,
+    sku: item.sku ?? product?.sku ?? `SKU-${100 + Number(product?.id || item.productId || 0)}`,
     name: fallbackName,
     title: fallbackName,
     price: Number(item.price ?? product?.price ?? 0),
@@ -182,6 +183,7 @@ async function addToCart(id) {
 
   const item = {
     productId: p.id,
+    sku: p.sku || `SKU-${100 + Number(p.id || 0)}`,
     name: p.name ?? p.title,
     title: p.name ?? p.title,
     price: Number(p.price),
@@ -316,6 +318,30 @@ $('closeCartBtn')?.addEventListener('click', () => $('cartDrawer')?.classList.ad
 $('checkoutBtn')?.addEventListener('click', () => {
   if (!cart.length) return toast('Your cart is empty');
   location.href = 'checkout.html';
+});
+
+$('quickWhatsappBtn')?.addEventListener('click', () => {
+  if (!cart.length) return toast('Your cart is empty');
+  const sub = cart.reduce((s, x) => s + x.price * x.quantity, 0);
+  const deliveryFee = (window.STORE_CONFIG?.delivery?.flatFee ?? 2500);
+  const orderCode = window.NyxWhatsApp?.generateWhatsAppOrderId() || ('WA-' + Date.now());
+  const draftOrder = {
+    id: orderCode,
+    orderCode,
+    items: cart.map(x => ({
+      sku: x.sku,
+      name: x.title || x.name,
+      price: x.price,
+      quantity: x.quantity,
+      total: x.price * x.quantity
+    })),
+    subtotal: sub,
+    deliveryFee,
+    discount: 0,
+    total: sub + deliveryFee
+  };
+  const url = window.NyxWhatsApp?.buildWhatsAppUrl(draftOrder);
+  if (url) window.open(url, '_blank', 'noopener');
 });
 
 $('searchInput')?.addEventListener('input', renderProducts);

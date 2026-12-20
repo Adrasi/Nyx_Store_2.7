@@ -65,6 +65,11 @@
           </label>
 
           <label class="mt-3 flex cursor-pointer items-center gap-3 rounded-xl border p-4 dark:border-gray-700">
+            <input type="radio" name="paymentMethod" value="WhatsApp Checkout">
+            <span><b>Order via WhatsApp</b><br><small class="text-gray-500">Generates a tracked Order ID and opens a pre-filled WhatsApp chat</small></span>
+          </label>
+
+          <label class="mt-3 flex cursor-pointer items-center gap-3 rounded-xl border p-4 dark:border-gray-700">
             <input type="radio" name="paymentMethod" value="Pay on Delivery">
             <span><b>Pay on Delivery</b></span>
           </label>
@@ -113,6 +118,7 @@
   <script src="config.js"></script>
   <script src="theme.js"></script>
   <script src="auth.js"></script>
+  <script src="whatsapp-checkout.js"></script>
   <script src="checkout.js"></script>
 </body>
 </html>

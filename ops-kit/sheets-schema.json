@@ -1,0 +1,24 @@
+{
+  "workbookName": "WhatsApp Store Operations & Reconciliation Tracker",
+  "tabs": {
+    "Config": ["Parameter", "Value", "Notes"],
+    "SKU_Catalog": [
+      "SKU", "Product_Name", "Category", "Baseline_Unit_Cost", "Currency",
+      "Landed_Cost_NGN", "Current_Stock", "Reorder_Point", "Retail_Price_NGN",
+      "Gross_Margin_Pct", "Stock_Status", "Supplier_A_URL", "Supplier_B_URL"
+    ],
+    "WhatsApp_Orders": [
+      "Order_ID", "Order_Date", "Customer_Name", "Phone_Number", "Normalized_Phone",
+      "SKU", "Qty", "Order_Total", "Payment_Ref", "Payment_Status",
+      "Dispatch_Status", "Notes", "Touch_1", "Touch_2", "Touch_3", "Recovery_Status"
+    ],
+    "Reconciliation_Staging": [
+      "Audit_Date", "Order_ID", "Customer_Phone", "Sheet_Total", "CSV_Gross_Paid",
+      "Gateway_Fee", "Net_Settled", "Variance", "Match_Status", "CSV_Reference", "Notes"
+    ],
+    "Supplier_Alerts_Staging": [
+      "Date", "SKU", "Product_Name", "Baseline_Cost_NGN", "Supplier_A_Price_NGN",
+      "Supplier_B_Price_NGN", "Pct_Delta", "Stock_Status", "Recommended_Action", "Approval_Status"
+    ]
+  }
+}

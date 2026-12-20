@@ -8,7 +8,9 @@
       "rating": 4.7,
       "stock": 12,
       "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-      "description": "Comfortable wireless headphones with clear sound, deep bass and active noise cancellation."
+      "description": "Comfortable wireless headphones with clear sound, deep bass and active noise cancellation.",
+      "sku": "SKU-101",
+      "reorder_point": 8
     },
     {
       "id": "2",
@@ -18,7 +20,9 @@
       "rating": 4.5,
       "stock": 8,
       "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
-      "description": "A stylish smartwatch for tracking daily activity and notifications."
+      "description": "A stylish smartwatch for tracking daily activity and notifications.",
+      "sku": "SKU-102",
+      "reorder_point": 8
     },
     {
       "id": "3",
@@ -28,7 +32,9 @@
       "rating": 4.6,
       "stock": 15,
       "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
-      "description": "A durable everyday backpack for school, work and travel."
+      "description": "A durable everyday backpack for school, work and travel.",
+      "sku": "SKU-103",
+      "reorder_point": 8
     },
     {
       "id": "4",
@@ -38,7 +44,9 @@
       "rating": 4.4,
       "stock": 10,
       "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
-      "description": "Comfortable everyday sneakers with a clean classic design."
+      "description": "Comfortable everyday sneakers with a clean classic design.",
+      "sku": "SKU-104",
+      "reorder_point": 8
     },
     {
       "id": "5",
@@ -48,7 +56,9 @@
       "rating": 4.8,
       "stock": 7,
       "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
-      "description": "A responsive mechanical keyboard made for gaming and long typing sessions."
+      "description": "A responsive mechanical keyboard made for gaming and long typing sessions.",
+      "sku": "SKU-105",
+      "reorder_point": 8
     },
     {
       "id": "6",
@@ -58,7 +68,9 @@
       "rating": 4.5,
       "stock": 14,
       "image": "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=800&q=80",
-      "description": "A lightweight wireless mouse with accurate tracking and comfortable controls."
+      "description": "A lightweight wireless mouse with accurate tracking and comfortable controls.",
+      "sku": "SKU-106",
+      "reorder_point": 8
     },
     {
       "id": "7",
@@ -68,7 +80,9 @@
       "rating": 4.3,
       "stock": 20,
       "image": "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=800&q=80",
-      "description": "A simple ceramic mug for coffee, tea and everyday use."
+      "description": "A simple ceramic mug for coffee, tea and everyday use.",
+      "sku": "SKU-107",
+      "reorder_point": 8
     },
     {
       "id": "8",
@@ -78,7 +92,9 @@
       "rating": 4.6,
       "stock": 11,
       "image": "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
-      "description": "A clean modern lamp for your desk or bedside table."
+      "description": "A clean modern lamp for your desk or bedside table.",
+      "sku": "SKU-108",
+      "reorder_point": 8
     }
   ],
   "cart": [],
@@ -102,7 +118,8 @@
           "price": 32000,
           "quantity": 1,
           "total": 32000,
-          "custom": false
+          "custom": false,
+          "sku": "SKU-103"
         }
       ],
       "subtotal": 32000,
@@ -114,7 +131,8 @@
       "paymentStatus": "pending",
       "reference": null,
       "status": "Order placed",
-      "createdAt": "2026-09-07T10:12:46.908Z"
+      "createdAt": "2026-09-07T10:12:46.908Z",
+      "orderCode": "WA-20260907-1001"
     }
   ],
   "users": [

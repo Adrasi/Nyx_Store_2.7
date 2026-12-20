@@ -1,6 +1,6 @@
 // API_URL now comes from config.js (loaded before this file)
-const PAYSTACK_PUBLIC_KEY = 'pk_test_1fc6550d0fb64b9cf68439177ea77ea542389203';
-const DELIVERY_FEE = 2500;
+const PAYSTACK_PUBLIC_KEY = (window.STORE_CONFIG?.paystack?.publicKey) || 'pk_test_replace_with_your_paystack_public_key';
+const DELIVERY_FEE = (window.STORE_CONFIG?.delivery?.flatFee) ?? 2500;
 
 const PROMO_CODES = {
   NYX10: 0.1,
@@ -47,6 +47,7 @@ function normalize(x) {
   return {
     id: x.id,
     productId: x.productId ?? x.id,
+    sku: x.sku ?? `SKU-${100 + Number(x.productId || x.id || 0)}`,
     name: fallbackName,
     title: fallbackName,
     price: Number(x.price) || 0,
@@ -151,8 +152,13 @@ function render() {
   }
   if ($('grandTotal')) $('grandTotal').textContent = money(total);
   if ($('placeOrderBtn')) {
+    const method = getSelectedPaymentMethod();
     $('placeOrderBtn').textContent =
-      getSelectedPaymentMethod() === 'Paystack' ? 'Pay with Paystack' : 'Place Order';
+      method === 'Paystack'
+        ? 'Pay with Paystack'
+        : method === 'WhatsApp Checkout'
+          ? 'Continue to WhatsApp'
+          : 'Place Order';
   }
 }
 
@@ -161,7 +167,9 @@ async function saveOrder(paymentStatus, reference = null, paymentMethod = 'Payst
   const discount = getDiscount(sub);
   const total = Math.max(sub + DELIVERY_FEE - discount, 0);
 
+  const orderCode = window.NyxWhatsApp?.generateWhatsAppOrderId() || ('WA-' + Date.now());
   const order = {
+    orderCode,
     userId: currentUser.id,
     userEmail: currentUser.email,
     userName: currentUser.name,
@@ -174,6 +182,7 @@ async function saveOrder(paymentStatus, reference = null, paymentMethod = 'Payst
     },
     items: cart.map(x => ({
       productId: x.productId,
+      sku: x.sku,
       name: x.title || x.name,
       price: x.price,
       quantity: x.quantity,
@@ -227,7 +236,12 @@ async function saveOrder(paymentStatus, reference = null, paymentMethod = 'Payst
     cart.map(x => fetch(API_URL + '/cart/' + encodeURIComponent(x.id), { method: 'DELETE' }))
   );
 
+  await window.NyxWhatsApp?.mirrorOrderToSheets(saved);
   localStorage.setItem('nyxLastOrder', JSON.stringify(saved));
+  if (paymentMethod === 'WhatsApp Checkout' && window.NyxWhatsApp) {
+    const waUrl = window.NyxWhatsApp.buildWhatsAppUrl(saved);
+    window.open(waUrl, '_blank', 'noopener');
+  }
   location.href = 'success.html?orderId=' + encodeURIComponent(saved.id);
 }
 
@@ -241,8 +255,8 @@ async function placeOrder(e) {
   const button = $('placeOrderBtn');
   button.disabled = true;
 
-  if (method === 'Pay on Delivery') {
-    button.textContent = 'Placing order...';
+  if (method === 'Pay on Delivery' || method === 'WhatsApp Checkout') {
+    button.textContent = method === 'WhatsApp Checkout' ? 'Opening WhatsApp...' : 'Placing order...';
     try {
       await saveOrder('pending', null, method);
     } catch (err) {
