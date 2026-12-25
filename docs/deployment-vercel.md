@@ -39,11 +39,14 @@ all served by the same Express app — the same code you run locally.
 
 Two traps, both hit during the first deploy of this repository:
 
-1. **A root-level `server.js` wins.** Vercel's Node preset adopts `server.js` as
-   the deployment's single handler ("Build complete — Using server.js as the root
-   entrypoint"), which silently bypasses `api/[...path].js`. The entry point
-   therefore lives in `bin/server.js`. Do not move it back to the root, and do
-   not add an `index.js`/`app.js` at the root either.
+1. **Vercel's Node preset looks for an entrypoint and adopts it.** The build log
+   said "Build complete — Using server.js as the root entrypoint", which routes
+   the deployment at a file that is not a `(req, res)` handler instead of at
+   `api/[...path].js`. The preset follows `package.json`'s `main` field, so both
+   were removed from the equation: the Node entry point lives in
+   `bin/server.js`, `main` is not declared, and `npm start` names the file
+   explicitly. Do not add a root `server.js`, `index.js` or `app.js`, and do not
+   re-add `main`.
 2. **Every file in `api/` is a public endpoint.** Server modules belong in
    `lib/`. A stray `api/orders.js` would answer `https://<domain>/api/orders.js`
    with its source-level exports instead of your orders route.
