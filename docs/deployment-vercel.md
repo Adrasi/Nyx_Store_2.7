@@ -7,6 +7,21 @@ function with the browser assets served from the CDN.
 This document covers both, and is honest about the one thing Vercel cannot give
 you for free: a writable disk.
 
+## 0. Current deployment
+
+| | |
+| --- | --- |
+| Project | `nyx-store` (team *Muhammad's projects*) |
+| Project ID | `prj_E6vZWf8ALIVQne0dbaAXrER52wOO` |
+| Branch deployed | `arena/07bdc8bf-nyx-store-2-7` |
+| Production URL | `https://nyx-store-muhammads-projects-fb408f69.vercel.app` |
+| Framework preset | none ("Other"), output directory `public` |
+| Storage today | file backend at `/tmp/nyx/db.json` — **ephemeral**; see section 3 |
+| Card payments | unset (`PAYSTACK_SECRET_KEY` missing) → verify returns `503`, orders stay `pending` |
+
+Live and building, but **not yet viewable by the public**: the team's Vercel
+Authentication gate is on. Section 4 has the one switch that changes that.
+
 ---
 
 ## 1. How the repository is laid out
@@ -37,19 +52,24 @@ into `api/` when you edit things.
 static file to `/api/[...path]`, so the storefront, `/health` and `/api/*` are
 all served by the same Express app — the same code you run locally.
 
-Two traps, both hit during the first deploy of this repository:
+Three traps, all hit during the first deploy of this repository:
 
-1. **Vercel's Node preset looks for an entrypoint and adopts it.** The build log
-   said "Build complete — Using server.js as the root entrypoint", which routes
-   the deployment at a file that is not a `(req, res)` handler instead of at
-   `api/[...path].js`. The preset follows `package.json`'s `main` field, so both
-   were removed from the equation: the Node entry point lives in
-   `bin/server.js`, `main` is not declared, and `npm start` names the file
-   explicitly. Do not add a root `server.js`, `index.js` or `app.js`, and do not
-   re-add `main`.
+1. **The project must not have a framework preset.** Vercel auto-detected "node"
+   from a root-level `server.js` and then either adopted that file as the whole
+   deployment ("Build complete — Using server.js as the root entrypoint") or
+   failed with `No entrypoint found`. A "node" project also cannot be converted
+   back through the API. The repository therefore avoids every signal the Node
+   preset looks for (`server.js`, `app.js`, `index.js`, `main.js` at the root or
+   under `src/`, and `package.json`'s `main`): the entry point is
+   `bin/server.js`. If you ever recreate the project, let Vercel detect it from
+   this tree — it will land on "Other", which is what you want.
 2. **Every file in `api/` is a public endpoint.** Server modules belong in
    `lib/`. A stray `api/orders.js` would answer `https://<domain>/api/orders.js`
-   with its source-level exports instead of your orders route.
+   with its exports instead of your orders route.
+3. **Deployment protection is on by default for the team.** A fresh project
+   answers every `*.vercel.app` URL with "Log in to Vercel" until you either add
+   a custom domain (exempt) or turn off **Settings → Deployment Protection →
+   Vercel Authentication**. See section 4.
 
 ---
 
@@ -142,10 +162,21 @@ a demo: it is enough to click through the store, not enough to take money.
    - `www` `CNAME cname.vercel-dns.com`
 4. Wait for the certificate; Vercel reports "Valid Configuration" when it is live.
 
-**Deployment protection:** the team's default is Vercel Authentication for
-deployments that are not on a custom domain. If `*.vercel.app` opens a login
-wall, either add the custom domain (which is exempt) or turn off
-**Settings → Deployment Protection → Vercel Authentication** for this project.
+**Deployment protection:** the team's default is Vercel Authentication for every
+deployment that is not on a custom domain, so `*.vercel.app` opens a Vercel login
+wall instead of the storefront (title: "Protected Deployment"). Two ways to make
+the store public:
+
+1. **Add a custom domain** (section above). Custom domains are exempt from the
+   gate, which is why a real storefront URL works even while the preview URLs
+   stay locked.
+2. **Turn the gate off for this project:** project → **Settings → Deployment
+   Protection → Vercel Authentication** → disable, or set it to "Only Preview
+   Deployments" if the plan offers that option.
+
+Until one of those is done, `curl` and browsers will see the Vercel login page,
+not the site. Nothing in the repository can change that; it is an account-level
+setting.
 
 ---
 
