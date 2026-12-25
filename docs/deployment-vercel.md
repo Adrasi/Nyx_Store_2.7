@@ -14,13 +14,22 @@ you for free: a writable disk.
 | Project | `nyx-store` (team *Muhammad's projects*) |
 | Project ID | `prj_E6vZWf8ALIVQne0dbaAXrER52wOO` |
 | Branch deployed | `arena/07bdc8bf-nyx-store-2-7` |
-| Production URL | `https://nyx-store-muhammads-projects-fb408f69.vercel.app` |
+| Production URL | `https://nyx-store-liard.vercel.app` (also `nyx-store-muhammads-projects-fb408f69.vercel.app`) |
 | Framework preset | none ("Other"), output directory `public` |
 | Storage today | file backend at `/tmp/nyx/db.json` — **ephemeral**; see section 3 |
 | Card payments | unset (`PAYSTACK_SECRET_KEY` missing) → verify returns `503`, orders stay `pending` |
 
-Live and building, but **not yet viewable by the public**: the team's Vercel
-Authentication gate is on. Section 4 has the one switch that changes that.
+**Status: paused (2026-12-25).** The project was paused after the first
+successful build, so none of its URLs serve traffic right now — the last
+production deployment (`dpl_D6ykM9MECLeNgFVWJ42UTTbn9D81`, commit `aaf45ea`) is
+still there and comes straight back on resume.
+
+Resume with **Project → ⋯ → Resume** in the dashboard, or `PATCH /v9/projects`
+with `paused: false`. Before the store is genuinely live you still need section
+4: the team's Vercel Authentication gate answers every `*.vercel.app` URL with a
+login page. That gate was never lifted, so the runtime was verified locally (53
+tests, including `test/vercel-entry.test.js`, which drives the function handler
+exactly as Vercel does) but not through the deployed URL.
 
 ---
 
