@@ -3,7 +3,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/[...path].js": {
-      "includeFiles": ["db.seed.json"],
+      "includeFiles": "db.seed.json",
       "maxDuration": 10
     }
   },
