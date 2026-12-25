@@ -14,7 +14,7 @@ fs.copyFileSync(path.join(__dirname, '..', 'db.seed.json'), tmpDb);
 process.env.NYX_DB_FILE = tmpDb;
 process.env.PAYSTACK_SECRET_KEY = SECRET;
 
-const { createApp } = require('../server.js');
+const { createApp } = require('../lib/app.js');
 
 let server;
 let base;

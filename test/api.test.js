@@ -15,7 +15,7 @@ fs.copyFileSync(path.join(__dirname, '..', 'db.seed.json'), tmpDb);
 process.env.NYX_DB_FILE = tmpDb;
 delete process.env.PAYSTACK_SECRET_KEY;
 
-const { createApp } = require('../server.js');
+const { createApp } = require('../lib/app.js');
 
 let server;
 let base;
@@ -196,7 +196,7 @@ test('the previous open CRUD surface is gone', async () => {
 });
 
 test('static hosting refuses databases, source files and env files', async () => {
-  for (const file of ['/db.json', '/db.seed.json', '/package.json', '/server.js', '/.env', '/lib/orders.js', '/README.md']) {
+  for (const file of ['/db.json', '/db.seed.json', '/package.json', '/bin/server.js', '/.env', '/lib/orders.js', '/README.md']) {
     const response = await fetch(base + file);
     assert.equal(response.status, 404, `${file} should not be served`);
   }

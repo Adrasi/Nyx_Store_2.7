@@ -84,7 +84,7 @@ before(async () => {
   process.env.KV_REST_API_TOKEN = 'test-token';
   delete process.env.NYX_DB_FILE;
 
-  const { createApp } = require('../server.js');
+  const { createApp } = require('../lib/app.js');
   app = createApp().listen(0);
   await new Promise(resolve => app.once('listening', resolve));
   base = `http://127.0.0.1:${app.address().port}`;

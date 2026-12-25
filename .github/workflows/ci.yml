@@ -34,7 +34,7 @@ jobs:
 
       - name: Syntax check
         run: |
-          for file in server.js lib/*.js api/*.js scripts/*.js public/*.js; do
+          for file in bin/*.js lib/*.js api/*.js scripts/*.js public/*.js; do
             node --check "$file"
           done
 

@@ -94,7 +94,7 @@ test('static hosting is an allowlist that excludes server and data files', () =>
     'db.seed.json',
     'data.json',
     'package.json',
-    'server.js',
+    'bin/server.js',
     '.env',
     'lib/orders.js',
     'README.md'

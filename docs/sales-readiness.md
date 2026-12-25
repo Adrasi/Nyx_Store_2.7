@@ -57,7 +57,7 @@ Everything below was a live defect in the original build, is now fixed, and is c
 | **Receipts require their token** — no ids, no enumeration, no PII without ownership | `test/api.test.js`: "a receipt is unreadable without its access token" |
 | **Cart is per-browser** — removed the single global `/cart` array that every visitor shared | `storage.js`; cart no longer appears in the API at all |
 | **Stored XSS through cart/product ids** — data attributes + one delegated listener instead of interpolated inline handlers | `test/markup-safety.test.js`; `scripts/verify-markup.js` renders a poisoned product id in jsdom → 0 inline handlers, no execution |
-| **Static hosting is an allowlist** — `db.json`, `.env`, `server.js`, `package.json`, markdown can't be served | `test/api.test.js`: "static hosting refuses databases, source files and env files" |
+| **Static hosting is an allowlist** — `db.json`, `.env`, server sources, `package.json`, markdown can't be served | `test/api.test.js`: "static hosting refuses databases, source files and env files" |
 | **Free-delivery threshold implemented** — configured but previously never charged | `test/pricing.test.js` |
 | **Totals agreed everywhere** — storefront Quick-WhatsApp, checkout, WhatsApp message all call `pricing.computeTotals` | `test/pricing.test.js`; server uses the same module |
 | **`API_URL` no longer defaults to a demo deployment** on non-localhost hosts | `test/markup-safety.test.js` |
@@ -71,9 +71,9 @@ Everything below was a live defect in the original build, is now fixed, and is c
 
 ## 4. What is still outside this build — say this in the listing
 
-1. **Accounts and an admin dashboard.** Guest checkout + token receipts is the shipped model. Buyers who need logins should add their own auth; the ownership check to preserve is `tokenMatches()` in `api/orders.js`.
+1. **Accounts and an admin dashboard.** Guest checkout + token receipts is the shipped model. Buyers who need logins should add their own auth; the ownership check to preserve is `tokenMatches()` in `lib/orders.js`.
 2. **Webhook registration is a deployment step.** The endpoint ships and is tested, but it only fires once the buyer sets `https://THEIR_DOMAIN/api/payments/paystack/webhook` in the Paystack dashboard. Until then, card confirmation falls back to the verify-on-return path. Say this in the setup notes — it's a five-minute step that buyers forget.
-3. **A real database.** `api/db.js` is a JSON file with serialized, atomic writes. One process, one store, no horizontal scaling. The seam (`read` / `transaction`) is designed for swapping in Postgres/Supabase without touching routes. Do not promise concurrent-write performance.
+3. **A real database.** `lib/db.js` is a JSON file with serialized, atomic writes. One process, one store, no horizontal scaling. The seam (`read` / `write` / `transaction` in `lib/db.js`) already has two backends — JSON file and kv — and is designed for swapping in Postgres/Supabase without touching routes. See `docs/deployment-vercel.md`. Do not promise concurrent-write performance.
 4. **Promo codes are hardcoded rates** (`NYX10`, `WELCOME15`) in `pricing.js`. They *are* enforced server-side, but there is no expiry, usage cap, or per-customer limit. Advertising them as a marketing system would be wrong.
 5. **The Sheets mirror is best-effort.** A public Apps Script URL with no retry; failures are logged and dropped. Fine for a mirror, not a source of truth — the API is the source of truth.
 6. **No CSP, no CI.** Security headers, rate limits, and an allowlist are in place; a strict CSP needs the inline theme/script snippets externalised, and GitHub Actions is still to be added ([recommendations](./recommendations.md) #16, #18).
@@ -140,7 +140,7 @@ Two market-specific notes, since this is aimed at Nigerian SMEs:
 ## 8. Recommended order of work from here
 
 1. **Now** — this branch is a coherent, sellable pilot: money path closed end to end (server pricing → verified payment → signed webhook). Add `LICENSE`, screenshots, and the §5 disclosure.
-2. **Before marketing to higher-volume buyers** — swap `api/db.js` for Postgres. That is the remaining single-instance limit; the payment path no longer has a "pending forever" gap.
+2. **Before marketing to higher-volume buyers** — swap `lib/db.js` for Postgres. That is the remaining single-instance limit; the payment path no longer has a "pending forever" gap.
 3. **If you sell to agencies** — optional accounts (session cookie + `bcrypt`/`argon2`) so receipts follow the customer across devices; keep the token check as defence in depth.
 4. **Housekeeping** — GitHub Actions running `npm test` + `npm audit`, strict CSP, and the remaining [recommendations](./recommendations.md) P2 items.
 

@@ -1,7 +1,10 @@
 // Node entry point — for a VPS, Render, Railway, Fly, Docker, or local dev.
-// On Vercel the same app is served by api/[...path].js instead.
-const db = require('./lib/db');
-const { createApp } = require('./lib/app');
+//
+// It lives in bin/ rather than the repository root on purpose: Vercel's Node
+// preset adopts a root-level server.js as the whole deployment's handler, which
+// would bypass api/[...path].js. Keep it out of the root.
+const db = require('../lib/db');
+const { createApp } = require('../lib/app');
 
 if (require.main === module) {
   db.ensureFile();

@@ -1,14 +1,14 @@
 {
   "name": "nyx-store",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Nyx Store 3.0 \u2014 storefront host + server-authoritative orders API (Express)",
-  "main": "server.js",
+  "main": "bin/server.js",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js",
+    "start": "node bin/server.js",
+    "dev": "node bin/server.js",
     "db:reset": "node scripts/reset-db.js",
     "test": "node --test",
     "package:delivery": "node scripts/build-delivery.js"

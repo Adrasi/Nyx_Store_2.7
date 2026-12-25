@@ -54,7 +54,10 @@ test('the storefront and API are served by the same function', async () => {
 
   const health = await fetch(base + '/health');
   assert.equal(health.status, 200);
-  assert.equal((await health.json()).status, 'ok');
+  const status = await health.json();
+  assert.equal(status.status, 'ok');
+  assert.equal(status.version, require('../package.json').version);
+  assert.ok(['file', 'kv'].includes(status.storage));
 });
 
 test('assets resolve from public/ and private files stay unreachable', async () => {

@@ -36,7 +36,7 @@ var STORE_CONFIG = {
 };
 
 // API base URL. Defaults to same-origin, which is correct for both local
-// development (server.js serves the static files AND the API on one port) and
+// development (bin/server.js serves the static files AND the API on one port) and
 // production. Override without editing code when the API lives elsewhere:
 //   1. window.NYX_API_URL = 'https://api.example.com'  (set before this file)
 //   2. ?api=https://api.example.com                    (handy for staging demos)

@@ -64,7 +64,7 @@ account, and a WhatsApp Business number.
 
 ## What's included (for the "files" section)
 
-- Full source: storefront pages, `pricing.js`, `storage.js`, Express API, `server.js`
+- Full source: storefront pages, `pricing.js`, `storage.js`, Express API (`lib/`), Node entry point (`bin/server.js`)
 - Test suite (`npm test`, 43 tests) and `npm run db:reset`
 - `README.md`, `BUYER_HANDOFF.md` (endpoints + setup), `docs/sales-readiness.md` (scope/limitations), `docs/recommendations.md` (roadmap)
 - Demo catalogue (SKU-101…108) and one sample order
