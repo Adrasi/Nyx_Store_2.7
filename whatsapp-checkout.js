@@ -17,6 +17,10 @@
   }
 
   function formatNaira(amount) {
+    // Prefer the shared pricing module so every surface formats identically.
+    if (global.NyxPricing && typeof global.NyxPricing.money === 'function') {
+      return global.NyxPricing.money(amount);
+    }
     var cfg = getCfg();
     return new Intl.NumberFormat(cfg.currency.locale || 'en-NG', {
       style: 'currency',

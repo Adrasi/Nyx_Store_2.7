@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Orders | Nyx Store</title>
+  <title>My Orders | Nyx Store</title>
   <link rel="stylesheet" href="tailwind.css">
   <script>
     (function () {
@@ -15,114 +15,39 @@
 </head>
 <body class="bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-white">
 
-  <main class="mx-auto max-w-5xl px-4 py-10">
-
-    <div class="flex items-center justify-between">
-      <div>
-        <p class="text-xs font-bold uppercase tracking-widest text-gray-500">Nyx Store</p>
-        <h1 class="text-4xl font-black">Orders</h1>
-      </div>
+  <header class="border-b bg-white dark:border-gray-800 dark:bg-gray-950">
+    <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-5">
+      <a href="index.html" class="text-2xl font-black">Nyx<span class="text-gray-400">Store</span></a>
       <div class="flex items-center gap-2">
         <button id="themeToggle" type="button" aria-label="Toggle dark mode" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">🌙</button>
-        <a id="accountLink" href="login.html" class="rounded-lg px-3 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-900">Login</a>
         <a href="index.html" class="rounded-xl bg-black px-4 py-2 font-semibold text-white dark:bg-white dark:text-black">Store</a>
       </div>
     </div>
+  </header>
 
-    <div id="orders" class="mt-8 space-y-5">Loading...</div>
+  <main class="mx-auto max-w-5xl px-4 py-10">
+
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-gray-500">Nyx Store</p>
+        <h1 class="text-4xl font-black">My Orders</h1>
+        <p class="mt-2 max-w-xl text-sm text-gray-500">
+          Orders placed from this browser. Each receipt opens with its own secure link, so keep it if you switch devices.
+        </p>
+      </div>
+      <button id="clearHistory" type="button" class="rounded-xl border px-4 py-2 text-sm font-semibold dark:border-gray-700">
+        Clear saved receipts
+      </button>
+    </div>
+
+    <div id="orders" class="mt-8 space-y-5">Loading…</div>
 
   </main>
 
   <script src="config.js"></script>
+  <script src="pricing.js"></script>
+  <script src="storage.js"></script>
   <script src="theme.js"></script>
-  <script src="auth.js"></script>
-  <script>
-    const escapeHtml = str =>
-      String(str ?? '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[ch]));
-
-    const money = n =>
-      new Intl.NumberFormat('en-NG', {
-        style: 'currency',
-        currency: 'NGN',
-        maximumFractionDigits: 0
-      }).format(Number(n) || 0);
-
-    async function load() {
-      const container = document.getElementById('orders');
-      try {
-        const user = getCurrentUser();
-        if (!user) {
-          location.href = 'login.html?redirect=orders.html';
-          return;
-        }
-
-        const r = await fetch(API_URL + '/orders');
-        if (!r.ok) throw Error('Failed to fetch orders');
-
-        let data = await r.json();
-        data = data.filter(
-          o =>
-            String(o.userId || '') === String(user.id) ||
-            String(o.userEmail || o.customer?.email || '').toLowerCase() ===
-              String(user.email || '').toLowerCase()
-        );
-
-        data.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-
-        container.innerHTML = data.length
-          ? data
-              .map(o => {
-                const dateLabel = o.createdAt
-                  ? escapeHtml(new Date(o.createdAt).toLocaleString('en-NG'))
-                  : '';
-                const itemsHtml = (o.items || [])
-                  .map(i => {
-                    const qty = Math.max(1, Number(i.quantity) || 1);
-                    const lineTotal = i.total ?? (Number(i.price) || 0) * qty;
-                    return `
-                      <div class="flex justify-between py-1 text-sm">
-                        <span>${escapeHtml(i.name || i.title || 'Unnamed product')} × ${qty}</span>
-                        <span>${money(lineTotal)}</span>
-                      </div>
-                    `;
-                  })
-                  .join('');
-
-                return `
-                  <article class="rounded-2xl bg-white p-6 shadow-sm dark:bg-gray-900">
-                    <div class="flex flex-col justify-between gap-3 sm:flex-row">
-                      <div>
-                        <p class="text-sm text-gray-500">${dateLabel}</p>
-                        <h2 class="mt-1 text-xl font-black">Order #${escapeHtml(o.id)}</h2>
-                      </div>
-                      <div class="text-left sm:text-right">
-                        <p class="font-bold">${money(o.total)}</p>
-                        <p class="text-sm text-green-600">${escapeHtml(o.status || 'Order placed')}</p>
-                      </div>
-                    </div>
-                    <div class="mt-5 border-t pt-4 dark:border-gray-800">
-                      ${itemsHtml}
-                    </div>
-                  </article>
-                `;
-              })
-              .join('')
-          : '<div class="rounded-2xl bg-white p-10 text-center dark:bg-gray-900">No orders yet.</div>';
-      } catch (e) {
-        console.error(e);
-        if (container) {
-          container.textContent = 'Could not load orders right now. Please try again shortly.';
-        }
-      }
-    }
-
-    load();
-  </script>
+  <script src="orders.js"></script>
 </body>
 </html>

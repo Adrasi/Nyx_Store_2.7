@@ -1,2 +1,6 @@
 node_modules/
 .env
+
+# Local json-server database — generated from db.seed.json, never committed.
+# Reset any time with: npm run db:reset
+db.json

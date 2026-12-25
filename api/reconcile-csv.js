@@ -44,16 +44,29 @@ function reconcileOrders(orders, csvTransactions, tolerance = 100) {
     }
 
     if (!match) {
+      // Stay UNPAID (a phone + wrong amount is not proof of payment), but point
+      // the human at the likely partial transfer instead of hiding it.
+      const partial = orderPhone
+        ? csvTransactions.find(
+            tx =>
+              !usedTxRefs.has(tx.reference) &&
+              normalizePhone(tx.customer_phone) === orderPhone &&
+              Number(tx.gross_amount || 0) < expected
+          )
+        : null;
+
       results.push({
         Order_ID: orderId,
         Sheet_Total: expected,
-        CSV_Gross_Paid: 0,
-        Gateway_Fee: 0,
-        Net_Settled: 0,
-        Variance: -expected,
+        CSV_Gross_Paid: partial ? Number(partial.gross_amount || 0) : 0,
+        Gateway_Fee: partial ? Number(partial.fee || 0) : 0,
+        Net_Settled: partial ? Number(partial.gross_amount || 0) - Number(partial.fee || 0) : 0,
+        Variance: partial ? Number(partial.gross_amount || 0) - expected : -expected,
         Match_Status: 'UNPAID',
-        CSV_Reference: '',
-        Notes: 'No matching settlement found in CSV'
+        CSV_Reference: partial ? partial.reference : '',
+        Notes: partial
+          ? `No confirmed match. Possible partial transfer ${partial.reference} from the same phone — review before chasing payment`
+          : 'No matching settlement found in CSV'
       });
       continue;
     }

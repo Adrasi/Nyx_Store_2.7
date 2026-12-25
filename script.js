@@ -1,9 +1,10 @@
-// API_URL now comes from config.js (loaded before this file)
+// Nyx Store 3.0 — Storefront
+// Cart state lives in localStorage (storage.js); the API is read-only here.
+// Load after config.js -> pricing.js -> storage.js -> whatsapp-checkout.js.
 
 let products = [];
 let cart = [];
 let category = 'all';
-const pendingCartIds = new Set();
 
 const $ = id => document.getElementById(id);
 
@@ -17,11 +18,13 @@ const escapeHtml = str =>
   }[ch]));
 
 const money = n =>
-  new Intl.NumberFormat('en-NG', {
-    style: 'currency',
-    currency: 'NGN',
-    maximumFractionDigits: 0
-  }).format(Number(n) || 0);
+  window.NyxPricing
+    ? window.NyxPricing.money(n)
+    : new Intl.NumberFormat('en-NG', {
+        style: 'currency',
+        currency: 'NGN',
+        maximumFractionDigits: 0
+      }).format(Number(n) || 0);
 
 function toast(msg) {
   const el = $('toast');
@@ -32,39 +35,27 @@ function toast(msg) {
   window.toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
 }
 
-function normalizeCartItem(item, product) {
-  const fallbackName = item.name ?? item.title ?? product?.name ?? product?.title ?? 'Unnamed product';
-  return {
-    id: item.id,
-    productId: item.productId ?? product?.id ?? item.id,
-    sku: item.sku ?? product?.sku ?? `SKU-${100 + Number(product?.id || item.productId || 0)}`,
-    name: fallbackName,
-    title: fallbackName,
-    price: Number(item.price ?? product?.price ?? 0),
-    image: item.image ?? product?.image ?? '',
-    quantity: Math.max(1, Number(item.quantity ?? item.qty ?? 1)),
-    custom: Boolean(item.custom)
-  };
+function productById(id) {
+  return products.find(p => String(p.id) === String(id));
+}
+
+function stockOf(product) {
+  return typeof product?.stock === 'number' ? product.stock : Infinity;
 }
 
 async function load() {
-  try {
-    const [p, c] = await Promise.all([
-      fetch(API_URL + '/products'),
-      fetch(API_URL + '/cart')
-    ]);
-    if (!p.ok || !c.ok) throw Error('Server unavailable');
+  cart = window.NyxCart.read();
 
-    products = await p.json();
-    cart = (await c.json()).map(x =>
-      normalizeCartItem(x, products.find(prod => String(prod.id) === String(x.productId)))
-    );
+  try {
+    const response = await fetch(API_URL + '/api/products');
+    if (!response.ok) throw Error('Server unavailable');
+    products = await response.json();
 
     buildCategories();
     renderProducts();
     renderCart();
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
     if ($('status')) {
       $('status').classList.remove('hidden');
       $('status').textContent = 'Could not load store items right now. Please try again shortly.';
@@ -90,7 +81,7 @@ function renderProducts() {
   const list = products.filter(
     p =>
       (category === 'all' || p.category === category) &&
-      (p.name || p.title || '').toLowerCase().includes(q)
+      (p.name || '').toLowerCase().includes(q)
   );
 
   const sort = $('sortSelect')?.value || 'default';
@@ -106,13 +97,12 @@ function renderProducts() {
   grid.innerHTML = list
     .map(p => {
       const cartItem = cart.find(x => String(x.productId) === String(p.id));
-      const isBusy = cartItem ? pendingCartIds.has(String(cartItem.id)) : pendingCartIds.has(`add-${p.id}`);
-      const name = escapeHtml(p.name || p.title || 'Unnamed product');
+      const name = escapeHtml(p.name || 'Unnamed product');
       const cat = escapeHtml(p.category || '');
       const desc = escapeHtml(p.description || '');
       const img = escapeHtml(p.image || '');
       const pid = escapeHtml(p.id);
-      const outOfStock = typeof p.stock === 'number' && p.stock <= 0;
+      const outOfStock = stockOf(p) <= 0;
 
       return `
         <article class="flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -135,25 +125,32 @@ function renderProducts() {
                 ? `
                   <div class="mt-auto flex items-center justify-between rounded-xl bg-gray-100 p-1 dark:bg-gray-800">
                     <button
-                      ${isBusy ? 'disabled' : ''}
-                      onclick="changeQty('${escapeHtml(cartItem.id)}', -1)"
-                      class="h-10 w-10 rounded-lg font-bold hover:bg-white disabled:opacity-50 dark:hover:bg-gray-700"
+                      type="button"
+                      data-action="qty"
+                      data-product-id="${pid}"
+                      data-delta="-1"
+                      aria-label="Decrease quantity of ${name}"
+                      class="h-11 w-11 rounded-lg font-bold hover:bg-white dark:hover:bg-gray-700"
                     >−</button>
                     <span class="font-semibold">${cartItem.quantity} in cart</span>
                     <button
-                      ${isBusy ? 'disabled' : ''}
-                      onclick="changeQty('${escapeHtml(cartItem.id)}', 1)"
-                      class="h-10 w-10 rounded-lg font-bold hover:bg-white disabled:opacity-50 dark:hover:bg-gray-700"
+                      type="button"
+                      data-action="qty"
+                      data-product-id="${pid}"
+                      data-delta="1"
+                      aria-label="Increase quantity of ${name}"
+                      class="h-11 w-11 rounded-lg font-bold hover:bg-white dark:hover:bg-gray-700"
                     >+</button>
                   </div>
                 `
                 : `
                   <button
-                    ${isBusy || outOfStock ? 'disabled' : ''}
+                    type="button"
+                    ${outOfStock ? 'disabled' : ''}
+                    data-action="add"
                     data-product-id="${pid}"
-                    onclick="addToCart(this.dataset.productId)"
                     class="mt-auto w-full rounded-xl bg-black py-3 font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black"
-                  >${outOfStock ? 'Out of Stock' : isBusy ? 'Adding...' : 'Add to Cart'}</button>
+                  >${outOfStock ? 'Out of Stock' : 'Add to Cart'}</button>
                 `
             }
           </div>
@@ -163,120 +160,62 @@ function renderProducts() {
     .join('');
 }
 
-async function addToCart(id) {
-  const key = `add-${id}`;
-  if (pendingCartIds.has(key)) return;
+function syncCart() {
+  cart = window.NyxCart.read();
+  renderProducts();
+  renderCart();
+}
 
-  const p = products.find(x => String(x.id) === String(id));
-  if (!p) return;
+function addToCart(productId) {
+  const product = productById(productId);
+  if (!product) return;
 
-  if (typeof p.stock === 'number' && p.stock <= 0) {
+  if (stockOf(product) <= 0) {
     toast('This item is out of stock');
     return;
   }
 
-  const existing = cart.find(x => String(x.productId) === String(p.id));
-  if (existing) {
-    toast('Item is already in your cart');
+  const existing = cart.find(x => String(x.productId) === String(productId));
+  const nextQty = (existing ? existing.quantity : 0) + 1;
+  if (nextQty > stockOf(product)) {
+    toast(`Only ${stockOf(product)} left in stock`);
     return;
   }
 
-  const item = {
-    productId: p.id,
-    sku: p.sku || `SKU-${100 + Number(p.id || 0)}`,
-    name: p.name ?? p.title,
-    title: p.name ?? p.title,
-    price: Number(p.price),
-    image: p.image,
-    quantity: 1,
-    custom: false
-  };
-
-  pendingCartIds.add(key);
-  renderProducts();
-
-  try {
-    const r = await fetch(API_URL + '/cart', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(item)
-    });
-    if (!r.ok) throw Error();
-
-    cart.push(normalizeCartItem(await r.json(), p));
-    toast('Added to cart');
-  } catch (e) {
-    toast('Could not add item. Please try again.');
-  } finally {
-    pendingCartIds.delete(key);
-    renderProducts();
-    renderCart();
-  }
+  window.NyxCart.add(product, 1);
+  syncCart();
+  toast('Added to cart');
 }
 
-async function changeQty(id, delta) {
-  const key = String(id);
-  if (pendingCartIds.has(key)) return;
-
-  const item = cart.find(x => String(x.id) === key);
+function changeQty(productId, delta) {
+  const item = cart.find(x => String(x.productId) === String(productId));
   if (!item) return;
 
-  const qty = item.quantity + delta;
-  if (qty < 1) return removeCart(id);
-
-  const product = products.find(p => String(p.id) === String(item.productId));
-  if (delta > 0 && typeof product?.stock === 'number' && qty > product.stock) {
-    toast(`Only ${product.stock} left in stock`);
+  const nextQty = item.quantity + delta;
+  if (nextQty < 1) {
+    window.NyxCart.remove(productId);
+    syncCart();
     return;
   }
 
-  pendingCartIds.add(key);
-  renderCart();
-  renderProducts();
-
-  try {
-    const r = await fetch(API_URL + '/cart/' + encodeURIComponent(id), {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ quantity: qty })
-    });
-    if (!r.ok) throw Error();
-
-    item.quantity = qty;
-  } catch (e) {
-    toast('Could not update quantity');
-  } finally {
-    pendingCartIds.delete(key);
-    renderCart();
-    renderProducts();
+  const product = productById(productId);
+  if (delta > 0 && nextQty > stockOf(product)) {
+    toast(`Only ${stockOf(product)} left in stock`);
+    return;
   }
+
+  window.NyxCart.setQuantity(productId, nextQty);
+  syncCart();
 }
 
-async function removeCart(id) {
-  const key = String(id);
-  if (pendingCartIds.has(key)) return;
-
-  pendingCartIds.add(key);
-  renderCart();
-  renderProducts();
-
-  try {
-    const r = await fetch(API_URL + '/cart/' + encodeURIComponent(id), { method: 'DELETE' });
-    if (!r.ok) throw Error();
-
-    cart = cart.filter(x => String(x.id) !== key);
-  } catch (e) {
-    toast('Could not remove item');
-  } finally {
-    pendingCartIds.delete(key);
-    renderCart();
-    renderProducts();
-  }
+function removeCart(productId) {
+  window.NyxCart.remove(productId);
+  syncCart();
 }
 
 function renderCart() {
-  const count = cart.reduce((s, x) => s + x.quantity, 0);
-  const total = cart.reduce((s, x) => s + x.price * x.quantity, 0);
+  const count = cart.reduce((sum, x) => sum + x.quantity, 0);
+  const total = cart.reduce((sum, x) => sum + x.price * x.quantity, 0);
 
   if ($('cartCount')) $('cartCount').textContent = count;
   if ($('cartTotal')) $('cartTotal').textContent = money(total);
@@ -285,24 +224,24 @@ function renderCart() {
   $('cartItems').innerHTML = cart.length
     ? cart
         .map(x => {
-          const isBusy = pendingCartIds.has(String(x.id));
-          const safeId = escapeHtml(x.id);
+          const pid = escapeHtml(x.productId);
+          const label = escapeHtml(x.name || 'Unnamed product');
           return `
             <div class="flex gap-3 rounded-xl border p-3 dark:border-gray-800">
               <img
                 src="${escapeHtml(x.image)}"
-                alt="${escapeHtml(x.title || x.name)}"
+                alt="${label}"
                 class="h-16 w-16 rounded-lg object-cover"
                 onerror="this.onerror=null;this.src='https://placehold.co/200x200?text=Nyx'"
               >
               <div class="min-w-0 flex-1">
-                <p class="truncate font-semibold">${escapeHtml(x.title || x.name || 'Unnamed product')}</p>
+                <p class="truncate font-semibold">${label}</p>
                 <p class="text-sm text-gray-500">${money(x.price)}</p>
                 <div class="mt-2 flex items-center gap-2">
-                  <button ${isBusy ? 'disabled' : ''} onclick="changeQty('${safeId}', -1)" class="rounded-lg border px-2 disabled:opacity-50">−</button>
+                  <button type="button" data-action="qty" data-product-id="${pid}" data-delta="-1" aria-label="Decrease quantity of ${label}" class="h-11 w-11 rounded-lg border disabled:opacity-50">−</button>
                   <span>${x.quantity}</span>
-                  <button ${isBusy ? 'disabled' : ''} onclick="changeQty('${safeId}', 1)" class="rounded-lg border px-2 disabled:opacity-50">+</button>
-                  <button ${isBusy ? 'disabled' : ''} onclick="removeCart('${safeId}')" class="ml-auto text-sm text-red-500 disabled:opacity-50">Remove</button>
+                  <button type="button" data-action="qty" data-product-id="${pid}" data-delta="1" aria-label="Increase quantity of ${label}" class="h-11 w-11 rounded-lg border disabled:opacity-50">+</button>
+                  <button type="button" data-action="remove" data-product-id="${pid}" class="ml-auto text-sm text-red-500">Remove</button>
                 </div>
               </div>
             </div>
@@ -312,8 +251,44 @@ function renderCart() {
     : '<p class="py-12 text-center text-gray-500">Your cart is empty.</p>';
 }
 
-$('cartBtn')?.addEventListener('click', () => $('cartDrawer')?.classList.remove('hidden'));
-$('closeCartBtn')?.addEventListener('click', () => $('cartDrawer')?.classList.add('hidden'));
+// --- Cart drawer + storefront event wiring ---------------------------------
+// All row actions are delegated from data-* attributes. Never build an inline
+// handler from interpolated data: HTML entity decoding happens before the JS
+// parser runs, so an escaped quote can still break out of an onclick string.
+
+document.addEventListener('click', event => {
+  const trigger = event.target.closest('[data-action]');
+  if (!trigger || trigger.disabled) return;
+
+  const action = trigger.dataset.action;
+  const productId = trigger.dataset.productId;
+
+  if (action === 'add') addToCart(productId);
+  else if (action === 'qty') changeQty(productId, Number(trigger.dataset.delta));
+  else if (action === 'remove') removeCart(productId);
+});
+
+const cartDrawer = $('cartDrawer');
+
+function openCart() {
+  if (!cartDrawer) return;
+  cartDrawer.classList.remove('hidden');
+  cartDrawer.setAttribute('aria-hidden', 'false');
+  $('closeCartBtn')?.focus();
+}
+
+function closeCart() {
+  if (!cartDrawer) return;
+  cartDrawer.classList.add('hidden');
+  cartDrawer.setAttribute('aria-hidden', 'true');
+}
+
+$('cartBtn')?.addEventListener('click', openCart);
+$('closeCartBtn')?.addEventListener('click', closeCart);
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && cartDrawer && !cartDrawer.classList.contains('hidden')) closeCart();
+});
 
 $('checkoutBtn')?.addEventListener('click', () => {
   if (!cart.length) return toast('Your cart is empty');
@@ -322,23 +297,31 @@ $('checkoutBtn')?.addEventListener('click', () => {
 
 $('quickWhatsappBtn')?.addEventListener('click', () => {
   if (!cart.length) return toast('Your cart is empty');
-  const sub = cart.reduce((s, x) => s + x.price * x.quantity, 0);
-  const deliveryFee = (window.STORE_CONFIG?.delivery?.flatFee ?? 2500);
+
+  const totals = window.NyxPricing
+    ? window.NyxPricing.computeTotals(cart, null)
+    : {
+        subtotal: cart.reduce((s, x) => s + x.price * x.quantity, 0),
+        discount: 0,
+        deliveryFee: window.STORE_CONFIG?.delivery?.flatFee ?? 2500,
+        total: cart.reduce((s, x) => s + x.price * x.quantity, 0) + 2500
+      };
+
   const orderCode = window.NyxWhatsApp?.generateWhatsAppOrderId() || ('WA-' + Date.now());
   const draftOrder = {
     id: orderCode,
     orderCode,
     items: cart.map(x => ({
       sku: x.sku,
-      name: x.title || x.name,
+      name: x.name,
       price: x.price,
       quantity: x.quantity,
       total: x.price * x.quantity
     })),
-    subtotal: sub,
-    deliveryFee,
-    discount: 0,
-    total: sub + deliveryFee
+    subtotal: totals.subtotal,
+    deliveryFee: totals.deliveryFee,
+    discount: totals.discount,
+    total: totals.total
   };
   const url = window.NyxWhatsApp?.buildWhatsAppUrl(draftOrder);
   if (url) window.open(url, '_blank', 'noopener');

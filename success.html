@@ -30,6 +30,7 @@
       <p class="mt-6 text-sm font-bold uppercase tracking-widest text-green-600">Order confirmed</p>
       <h1 id="successGreeting" class="mt-2 text-4xl font-black">Order Successful!</h1>
       <p class="mt-3 text-gray-500">Your order has been saved successfully.</p>
+      <p id="paymentNote" class="mt-3 hidden rounded-xl bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-200"></p>
 
       <div class="mt-8 rounded-2xl bg-gray-50 p-5 text-left dark:bg-gray-800">
         <div class="flex justify-between py-2">
@@ -56,15 +57,16 @@
 
       <div class="mt-8 grid gap-3 sm:grid-cols-2">
         <a href="index.html" class="rounded-xl bg-black py-3 text-center font-bold text-white dark:bg-white dark:text-black">Continue Shopping</a>
-        <a href="orders.html" class="rounded-xl border py-3 text-center font-bold dark:border-gray-700">View Orders</a>
+        <a href="orders.html" class="rounded-xl border py-3 text-center font-bold dark:border-gray-700">View My Orders</a>
       </div>
 
     </div>
   </main>
 
   <script src="config.js"></script>
+  <script src="pricing.js"></script>
+  <script src="storage.js"></script>
   <script src="theme.js"></script>
-  <script src="auth.js"></script>
   <script src="success.js"></script>
 </body>
 </html>

@@ -97,13 +97,9 @@
       "reorder_point": 8
     }
   ],
-  "cart": [],
   "orders": [
     {
       "id": "sample-order-1",
-      "userId": "1",
-      "userEmail": "demo@nyxstore.example",
-      "userName": "Demo Customer",
       "customer": {
         "name": "Demo Customer",
         "email": "demo@nyxstore.example",
@@ -132,16 +128,9 @@
       "reference": null,
       "status": "Order placed",
       "createdAt": "2026-09-07T10:12:46.908Z",
-      "orderCode": "WA-20260907-1001"
-    }
-  ],
-  "users": [
-    {
-      "id": "1",
-      "name": "Demo Customer",
-      "email": "demo@nyxstore.example",
-      "passwordHash": "a5273e6144ccc43bb7a8dd06ec612825591fcb737e00fb03c8f224240f29096c",
-      "createdAt": "2026-09-16T13:18:04.431Z"
+      "orderCode": "WA-20260907-1001",
+      "accessToken": "demo00000000000000000000000000000000000000000000",
+      "paymentReference": null
     }
   ]
 }
