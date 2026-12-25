@@ -26,12 +26,15 @@ See **[BUYER_HANDOFF.md](./BUYER_HANDOFF.md)** for the architecture map, endpoin
 Static hosting is an allowlist: only the storefront's HTML/JS/CSS files are ever served, so `db.json`, `.env`, and server sources cannot leak.
 
 ## Quick Start
+Requires Node 20 or newer.
 ```bash
 npm install
 npm test          # 43 tests: pricing, orders API, payments webhook, reconciliation, markup safety
 npm start         # http://localhost:3000
 npm run db:reset  # restore the demo catalogue after poking at the store
 ```
+
+CI runs the full suite on Node 20, 22 and 24 plus a production-dependency audit and a delivery-package check (`.github/workflows/ci.yml`).
 
 `db.seed.json` is the committed demo catalogue. On first run the server copies it to `db.json` (gitignored) and writes changes there, so your git status stays clean.
 

@@ -25,7 +25,10 @@ Notable changes to the Nyx Store package. Buyers care about this file because it
 **Tooling**
 - `npm test` — 43 tests across pricing, orders API, payments webhook, reconciliation and markup safety.
 - Runtime dependency reduced to Express only; `npm audit` reports 0 vulnerabilities.
+- CI (`.github/workflows/ci.yml`): syntax check, full suite and `npm audit` on Node 20/22/24, plus a job that builds the delivery archive and fails if it contains seller notes, git history, dependencies or live keys.
+- `npm run package:delivery` — builds the buyer-facing archive (`Nyx_Store_<version>_delivery.zip`) with `node_modules`, `.git`, `db.json`, `.env` and the three seller documents excluded.
 - `scripts/reset-db.js`, `scripts/verify-markup.js` (optional jsdom check).
+- Minimum Node version raised to 20 (Node 18 is end-of-life).
 
 ## 3.0.0 — baseline
 

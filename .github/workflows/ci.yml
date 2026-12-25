@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.x', '22.x', '24.x']
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install (lockfile-exact)
+        run: npm ci
+
+      - name: Syntax check
+        run: |
+          for file in server.js config.js pricing.js storage.js script.js checkout.js \
+                      success.js orders.js whatsapp-checkout.js theme.js \
+                      api/*.js scripts/*.js; do
+            node --check "$file"
+          done
+
+      - name: Tests
+        run: npm test
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  package-check:
+    name: Delivery package is shippable
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build the buyer-facing archive
+        run: node scripts/build-delivery.js
+
+      - name: The archive must not contain seller notes or secrets
+        run: |
+          # unzip -Z1 gives one path per line, so exact matching is possible.
+          unzip -Z1 Nyx_Store_*_delivery.zip > /tmp/contents.txt
+          fail=0
+
+          for forbidden in docs/licensing.md docs/listing-copy.md docs/before-delivery.md db.json .env; do
+            if grep -qxF "$forbidden" /tmp/contents.txt; then
+              echo "::error::$forbidden must not ship"
+              fail=1
+            fi
+          done
+
+          if grep -qE '^(node_modules|\.git)/' /tmp/contents.txt; then
+            echo "::error::dependencies or git history must not ship"
+            fail=1
+          fi
+
+          # Match key *shapes*, not the words: the buying docs discuss pk_live/sk_live.
+          if unzip -p Nyx_Store_*_delivery.zip | grep -qE 'sk_live_[A-Za-z0-9]{16,}|pk_live_[A-Za-z0-9]{16,}|sk_test_[A-Za-z0-9]{24,}'; then
+            echo "::error::live keys found in the archive"
+            fail=1
+          fi
+
+          if [ "$fail" -ne 0 ]; then exit 1; fi
+          echo "Delivery archive is clean."

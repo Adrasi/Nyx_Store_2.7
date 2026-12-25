@@ -17,20 +17,32 @@ Open `LICENSE` and replace:
 
 Confirm the terms match what you sold: the single-site licence covers **one live store plus one staging deployment**, includes **30 days** of installation/bug support, and offers refunds within **7 days** if it has not been deployed publicly. If you sold an agency/multi-site deal, use the separate terms described in [licensing.md](./licensing.md) — do not bend this file.
 
-## 2. Strip the seller material (5 minutes)
+## 2. Build the archive (1 command)
 
-These files are for you, not the buyer. Remove them from the delivered copy:
+The three seller documents are listed in `scripts/build-delivery.js`, so the archive is stripped for you:
 
-- [ ] `docs/licensing.md` — your licence *templates* and pricing multipliers
-- [ ] `docs/listing-copy.md` — your listing copy, pricing anchors and launch plan
-- [ ] `docs/before-delivery.md` — this file
-- [ ] `db.json` — your local working database (it contains whatever test orders you placed)
-- [ ] `.env` — never ship real keys
-- [ ] `node_modules/` — never ship installed dependencies
-- [ ] `.git/` — shipping your commit history exposes drafts, seller notes and reverted work. Give buyers a clean snapshot, or a fresh single-commit repo.
-- [ ] Any screenshots taken from your own Paystack/Sheets account
+```bash
+npm run package:delivery        # → Nyx_Store_<version>_delivery.zip (~90 KB, ~60 files)
+```
 
-Keep: `README.md`, `LICENSE`, `CHANGELOG.md`, `BUYER_HANDOFF.md`, `docs/sales-readiness.md`, `docs/recommendations.md`, the source, `test/`, and `db.seed.json`.
+It excludes, and you should never hand over:
+
+- [x] `docs/licensing.md` — your licence *templates* and pricing multipliers
+- [x] `docs/listing-copy.md` — your listing copy, pricing anchors and launch plan
+- [x] `docs/before-delivery.md` — this file
+- [x] `db.json` — your local working database (with whatever test orders you placed)
+- [x] `.env` — real keys
+- [x] `node_modules/` — installed dependencies
+- [x] `.git/` — your commit history, drafts and reverted work
+
+Deliberately **kept**: `README.md`, `LICENSE`, `CHANGELOG.md`, `BUYER_HANDOFF.md`, `docs/sales-readiness.md`, `docs/recommendations.md`, `.github/` (so the buyer gets CI), the source, `test/`, and `db.seed.json`.
+
+Sanity-check it yourself before sending — the archive should be tens of kilobytes and a few dozen files, not megabytes:
+
+```bash
+unzip -l Nyx_Store_*_delivery.zip | tail -3      # expect ~60 files, ~90 KB
+unzip -l Nyx_Store_*_delivery.zip | grep -E "node_modules/|\.git/|db\.json|licensing\.md" || echo "clean"
+```
 
 ## 3. Reset the demo data (1 minute)
 
@@ -54,22 +66,19 @@ Follow the shot list in [listing-copy.md §Screenshot & video shot list](./listi
 Deliver what the buyer will actually receive and prove it runs from nothing:
 
 ```bash
-# 1. Create a pristine copy exactly as you plan to ship it
-mkdir -p /tmp/nyx-delivery && cd /tmp/nyx-delivery
-rsync -a --exclude node_modules --exclude .git --exclude db.json --exclude .env \
-      --exclude 'docs/licensing.md' --exclude 'docs/listing-copy.md' \
-      --exclude 'docs/before-delivery.md' \
-      /path/to/Nyx_Store_2.7/ ./nyx-store/
+# 1. Unpack the archive exactly as the buyer will
+rm -rf /tmp/check && mkdir -p /tmp/check
+unzip -q Nyx_Store_*_delivery.zip -d /tmp/check/nyx-store
+cd /tmp/check/nyx-store
 
-# 2. Confirm nothing sensitive came along
-grep -rIl "sk_live\|sk_test_[A-Za-z0-9]\{20,\}" . || echo "no real secret keys"
-grep -rIl "pk_live" . || echo "no live public keys"
+# 2. Confirm nothing sensitive came along (match key shapes, not the words)
+grep -rIlE 'sk_live_[A-Za-z0-9]{16,}|pk_live_[A-Za-z0-9]{16,}|sk_test_[A-Za-z0-9]{24,}' . \
+  || echo "no real keys"
 
-# 3. Install and test as a buyer would
-cd nyx-store
-npm install
-npm test          # expect 43 passing
-npm start &       # then, in another shell:
+# 3. Install and test as a buyer would (npm ci mirrors what CI does)
+npm ci
+npm test                                # expect 43 passing
+npm start &                             # then, in another shell:
 curl -s localhost:3000/health                                   # {"status":"ok",...}
 curl -s -o /dev/null -w '%{http_code}\n' localhost:3000/db.json  # 404
 curl -s localhost:3000/api/products | head -c 120                # catalogue JSON

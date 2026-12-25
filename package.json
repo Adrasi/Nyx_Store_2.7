@@ -4,13 +4,14 @@
   "description": "Nyx Store 3.0 \u2014 storefront host + server-authoritative orders API (Express)",
   "main": "server.js",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
     "db:reset": "node scripts/reset-db.js",
-    "test": "node --test"
+    "test": "node --test",
+    "package:delivery": "node scripts/build-delivery.js"
   },
   "dependencies": {
     "express": "^5.3.0"

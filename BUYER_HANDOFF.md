@@ -68,7 +68,7 @@ Static files are served from an **allowlist** (`PUBLIC_FILES` in `server.js`) â€
 
 ## 15-Minute Launch Checklist
 
-1. **Install, test, run:**
+1. **Install, test, run** (Node 20 or newer):
    ```bash
    npm install
    npm test

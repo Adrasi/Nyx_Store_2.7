@@ -4,3 +4,7 @@ node_modules/
 # Local json-server database — generated from db.seed.json, never committed.
 # Reset any time with: npm run db:reset
 db.json
+
+# Built delivery archives
+Nyx_Store_*_delivery.zip
+Nyx_Store_*_delivery.tar.gz

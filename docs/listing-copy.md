@@ -58,7 +58,7 @@ WHO IT IS FOR
 • Developers who want a clean, tested reference for Paystack + WhatsApp commerce.
 
 REQUIREMENTS
-Node 18+, a host that can run a Node process (Render/Railway/VPS), a Paystack
+Node 20+, a host that can run a Node process (Render/Railway/VPS), a Paystack
 account, and a WhatsApp Business number.
 ```
 
@@ -71,7 +71,7 @@ account, and a WhatsApp Business number.
 
 ## Requirements & disclosure box (keep this near the buy button)
 
-> **You will need:** Node 18+, your own hosting, a Paystack account and secret key, and a WhatsApp Business number. Card payments only settle automatically once you register the webhook URL in your Paystack dashboard.
+> **You will need:** Node 20+, your own hosting, a Paystack account and secret key, and a WhatsApp Business number. Card payments only settle automatically once you register the webhook URL in your Paystack dashboard.
 > **Not included:** customer accounts, admin dashboard, production database. This build stores orders in a single JSON file with atomic writes — fine for one store on one server; swap the storage layer for Postgres when you outgrow it.
 > **Demo images are hotlinked from Unsplash** for preview purposes. Replace them with your own photography before launch. Brand names and product copy are placeholders.
 
