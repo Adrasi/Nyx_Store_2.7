@@ -129,7 +129,11 @@ fixes both:
 2. Connect it to the `nyx-store` project, environment = Production (and Preview
    if you want preview deploys to work).
 3. Vercel injects `KV_REST_API_URL` and `KV_REST_API_TOKEN` automatically.
-4. Redeploy so the function picks them up.
+4. **Redeploy.** Vercel bakes environment variables into a deployment when it
+   builds, so an existing deployment keeps running with the old (empty) set. Any
+   push to the deployed branch — or **Deployments → ⋯ → Redeploy** — is enough.
+   Confirm it took by checking `/health`: it reports `"storage":"kv"` once the
+   kv backend is live, and `"storage":"file"` before that.
 
 The first request to an empty store seeds it from `db.seed.json`, so the
 catalogue appears immediately. `NYX_KV_KEY` (default `nyx:store:db`) names the
