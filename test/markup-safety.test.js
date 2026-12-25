@@ -7,6 +7,8 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+// Browser assets live in public/; server modules live in lib/.
+const pub = file => read(path.join('public', file));
 
 const clientScripts = ['script.js', 'checkout.js', 'success.js', 'orders.js', 'storage.js', 'whatsapp-checkout.js'];
 
@@ -16,7 +18,7 @@ test('no client script interpolates data into an inline event handler', () => {
   const inlineHandler = /\son[a-z]+\s*=\s*(?:"[^"]*\$\{|\x27[^\x27]*\$\{)/i;
 
   for (const file of clientScripts) {
-    const source = read(file);
+    const source = pub(file);
     assert.ok(
       !inlineHandler.test(source),
       `${file} interpolates data into an inline handler; use data-* attributes + delegation instead`
@@ -25,7 +27,7 @@ test('no client script interpolates data into an inline event handler', () => {
 });
 
 test('cart row actions are data-driven and handled by the delegated listener', () => {
-  const source = read('script.js');
+  const source = pub('script.js');
 
   const actions = new Set(
     [...source.matchAll(/data-action="([a-z]+)"/g)].map(match => match[1])
@@ -44,7 +46,7 @@ test('cart row actions are data-driven and handled by the delegated listener', (
 });
 
 test('the browser never posts prices or payment status to the order API', () => {
-  const source = read('checkout.js');
+  const source = pub('checkout.js');
 
   // Scope to the request payload itself: display-only maths elsewhere is fine.
   const start = source.indexOf('async function createOrder');
@@ -67,7 +69,7 @@ test('the browser never posts prices or payment status to the order API', () => 
 });
 
 test('the storefront API base URL is relative (same-origin) by default', () => {
-  const source = read('config.js');
+  const source = pub('config.js');
 
   // localhost is allowed: it is the file:// fallback for opening HTML from disk.
   assert.ok(
@@ -80,9 +82,9 @@ test('the storefront API base URL is relative (same-origin) by default', () => {
 });
 
 test('static hosting is an allowlist that excludes server and data files', () => {
-  const source = read('server.js');
+  const source = read('lib/app.js');
   const block = source.match(/const PUBLIC_FILES = new Set\(\[([\s\S]*?)\]\);/);
-  assert.ok(block, 'PUBLIC_FILES allowlist not found in server.js');
+  assert.ok(block, 'PUBLIC_FILES allowlist not found in lib/app.js');
 
   const allowed = [...block[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
   assert.ok(allowed.includes('index.html'), 'index.html must be servable');
@@ -94,7 +96,7 @@ test('static hosting is an allowlist that excludes server and data files', () =>
     'package.json',
     'server.js',
     '.env',
-    'api/orders.js',
+    'lib/orders.js',
     'README.md'
   ]) {
     assert.ok(!allowed.includes(forbidden), `${forbidden} must not be in the static allowlist`);

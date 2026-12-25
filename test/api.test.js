@@ -196,7 +196,7 @@ test('the previous open CRUD surface is gone', async () => {
 });
 
 test('static hosting refuses databases, source files and env files', async () => {
-  for (const file of ['/db.json', '/db.seed.json', '/package.json', '/server.js', '/.env', '/api/orders.js', '/README.md']) {
+  for (const file of ['/db.json', '/db.seed.json', '/package.json', '/server.js', '/.env', '/lib/orders.js', '/README.md']) {
     const response = await fetch(base + file);
     assert.equal(response.status, 404, `${file} should not be served`);
   }

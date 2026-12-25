@@ -8,3 +8,6 @@ db.json
 # Built delivery archives
 Nyx_Store_*_delivery.zip
 Nyx_Store_*_delivery.tar.gz
+
+# Vercel CLI / local link metadata (the project is managed in the dashboard)
+.vercel

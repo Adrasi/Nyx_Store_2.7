@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { normalizePhone, reconcileOrders } = require('../api/reconcile-csv');
+const { normalizePhone, reconcileOrders } = require('../lib/reconcile-csv');
 
 const order = (overrides = {}) => ({
   Order_ID: 'WA-20260907-1001',

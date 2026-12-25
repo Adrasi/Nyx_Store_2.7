@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const pricing = require('../pricing');
+const pricing = require('../public/pricing');
 
 const headphones = { price: 85000, quantity: 1 };
 const backpack = { price: 32000, quantity: 1 };
